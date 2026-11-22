@@ -8,5 +8,8 @@ double is an IEEE double (R 4.3.3 on macOS arm64 made the fixtures):
 - :mod:`.dataprep`: ``Synth::dataprep``;
 - :mod:`.scaling`: ``synth()``'s predictor scaling.
 
+:mod:`.ipop` (``kernlab::ipop``) and :mod:`.synth` (``synth()`` at a given V)
+go through LAPACK and BLAS, so they match R closely but not bit for bit.
+
 :mod:`.degeneracy` flags predictors whose scaled values are rounding noise.
 """

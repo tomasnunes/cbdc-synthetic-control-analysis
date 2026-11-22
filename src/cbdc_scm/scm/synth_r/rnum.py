@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # Ported from R 4.3.3: src/main/util.c (R_strtod5), src/library/utils/src/io.c
-# (typeconvert, as read.csv calls it), src/main/summary.c (real_mean) and
-# src/library/stats/src/cov.c (cov_complete1 and its MEAN macro, for var).
+# (typeconvert, as read.csv calls it), src/main/summary.c (rsum and real_mean)
+# and src/library/stats/src/cov.c (cov_complete1 and its MEAN macro, for var).
 """Bit-level emulation of the R numerical primitives that feed ``Synth``.
 
 R ``Synth``'s outer optimisation is chaotic: a 1-ulp change in one input can
@@ -13,6 +13,8 @@ raw CSV therefore needs the same doubles R computes:
   accumulate in a long double (a double on arm64 builds of R) and the result
   is divided by a power of ten built by repeated squaring, so a long mantissa
   or an inexact power of ten moves the last bit.
+- :func:`r_sum` is ``sum(x)`` of doubles: added left to right (``np.sum``
+  adds pairwise and ``math.fsum`` exactly, so both can differ in the last bit).
 - :func:`r_mean` is ``mean.default``: sum / n, then one refinement pass
   ``s += sum(x - s) / n``; NAs are dropped first, as with ``na.rm = TRUE``.
 - :func:`r_var` is ``var(x)``: the same two-pass mean, then
@@ -156,6 +158,14 @@ def read_csv_like_r(path: str | Path) -> pd.DataFrame:
         else:
             out[name] = np.array(values, dtype=np.float64)
     return pd.DataFrame(out)
+
+
+def r_sum(x: Iterable[float]) -> float:
+    """``sum(x)`` of a complete numeric vector, bit for bit."""
+    s = 0.0
+    for v in x:
+        s += float(v)
+    return s
 
 
 def r_mean(x: Iterable[float]) -> float:
