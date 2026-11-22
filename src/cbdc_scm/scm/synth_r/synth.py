@@ -1,7 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Ported from Synth 1.1-8: R/synth.R (the custom.v path and the W, loss.w and
-# loss.v that follow it) and R/fn.V.R (the V normalisation).
-"""R ``Synth``'s ``synth()`` at a given V: W, the losses and the gaps.
+# Ported from Synth 1.1-8: R/synth.R (the custom.v path, the default V search,
+# and the W, loss.w and loss.v that follow), R/fn.V.R and collect.optimx(); and
+# from optimx 2023-10.21: optimx.run() (the value of a method that fails).
+"""R ``Synth``'s ``synth()``: W, the losses and the gaps at a given V, or at the
+V its default search finds.
 
 Notation (Abadie & Gardeazabal 2003; Abadie, Diamond & Hainmueller 2010):
 
@@ -18,6 +20,12 @@ For a given V, W minimises ``(X1 - X0 W)' V (X1 - X0 W)``, solved by
 V is normalised by R's ``sum()``, which adds left to right
 (:func:`.rnum.r_sum`); ``np.sum`` (pairwise) and ``math.fsum`` (exact) give
 other bits.
+
+Without ``custom.v``, Synth searches V by minimising ``loss.v`` (``fn.V``) with
+its default ``optimxmethod = c("Nelder-Mead", "BFGS")``: optimx runs R's
+``optim()`` (:mod:`.roptim`) with each method from equal weights, then from a
+regression start, keeping the lower value. That search exists here only to
+prove the port: nested-V results always come from R.
 """
 
 from __future__ import annotations
@@ -27,14 +35,19 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from .dataprep import DataPrep
-from .ipop import ipop_synth
+from .ipop import _solve, ipop_synth
 from .rnum import r_sum
+from .roptim import OptimResult, optim
 from .scaling import scale_predictors
 
 # synth()'s defaults: Margin.ipop = 5e-04, Sigf.ipop = 5, Bound.ipop = 10.
 MARGIN_IPOP = 5e-4
 SIGF_IPOP = 5
 BOUND_IPOP = 10.0
+
+OPTIMX_METHODS = ("Nelder-Mead", "BFGS")  # synth()'s default optimxmethod
+BADVAL = 0.5 * np.finfo(float).max  # optimx's control$badval, a failed method's value
+BFGS_WARNING = "BFGS-decided: may diverge from R in the last bits"
 
 
 @dataclass
@@ -86,6 +99,73 @@ def loss_v_of_w(W, Z0, Z1) -> float:
     return float(e @ e) / Z0.shape[0]
 
 
+def fn_v(
+    variables_v, X0s, X1s, Z0, Z1, margin=MARGIN_IPOP, sigf=SIGF_IPOP, bound=BOUND_IPOP
+) -> float:
+    """``fn.V``: ``loss.v`` at the W that ``V = abs(v) / sum(abs(v))`` gives."""
+    W = solve_w(normalize_v(variables_v), X0s, X1s, margin, sigf, bound)
+    return loss_v_of_w(W, Z0, Z1)
+
+
+def regression_start(X0s, X1s, Z0, Z1) -> np.ndarray | None:
+    """``synth()``'s second start SV2, or ``None`` where R's ``try(solve(...))`` fails.
+
+    ``Xall <- cbind(1, t(cbind(X1.scaled, X0.scaled)))``,
+    ``Zall <- cbind(Z1, Z0)``,
+    ``Beta <- solve(t(Xall) %*% Xall) %*% t(Xall) %*% t(Zall)``, and SV2 is
+    ``diag(Beta[-1, ] %*% t(Beta[-1, ]))`` divided by its sum.
+    """
+    Xall = np.column_stack([X1s, X0s]).T
+    Xall = np.column_stack([np.ones(Xall.shape[0]), Xall])
+    Zall = np.column_stack([Z1, Z0])
+    try:
+        inverse = _solve(Xall.T @ Xall, np.eye(Xall.shape[1]))
+    except np.linalg.LinAlgError:
+        return None
+    Beta = (inverse @ Xall.T @ Zall.T)[1:]
+    SV2 = np.diag(Beta @ Beta.T)
+    return SV2 / r_sum(SV2)
+
+
+def _optimx(fn, start) -> OptimResult:
+    """``optimx(start, fn, method = OPTIMX_METHODS)``, then ``collect.optimx(, "min")``.
+
+    A method that stops with an error gets optimx's ``badval``. The minimum is
+    taken by a stable sort, so the first of equal values wins.
+    """
+    runs = []
+    for method in OPTIMX_METHODS:
+        try:
+            runs.append(optim(start, fn, method))
+        except (np.linalg.LinAlgError, FloatingPointError):
+            failed = np.full(len(start), np.nan)
+            runs.append(OptimResult(method, failed, BADVAL, None, None, 9999))
+    return min(runs, key=lambda run: run.value)
+
+
+def r_default_search(
+    X0s, X1s, Z0, Z1, margin=MARGIN_IPOP, sigf=SIGF_IPOP, bound=BOUND_IPOP
+) -> OptimResult:
+    """Synth's default V search: the optimx winner from SV1, then from SV2.
+
+    SV1 is equal weights and SV2 the :func:`regression_start`; when ``solve()``
+    fails, only SV1 runs. As in R (``if (rgV.optim.1$value <
+    rgV.optim.2$value)``), SV1's winner is kept only if strictly lower.
+    """
+
+    def fn(v):
+        return fn_v(v, X0s, X1s, Z0, Z1, margin, sigf, bound)
+
+    k = X0s.shape[0]
+    best = _optimx(fn, np.full(k, 1.0 / k))
+    sv2 = regression_start(X0s, X1s, Z0, Z1)
+    if sv2 is not None:
+        second = _optimx(fn, sv2)
+        if not best.value < second.value:
+            best = second
+    return best
+
+
 def synth(
     dp: DataPrep | None = None,
     *,
@@ -101,7 +181,8 @@ def synth(
     sigf_ipop=SIGF_IPOP,
     bound_ipop=BOUND_IPOP,
 ) -> SynthResult:
-    """R ``synth()`` with ``custom.v``: W, ``loss.v`` and ``loss.w`` at that V.
+    """R ``synth()``: W, ``loss.v`` and ``loss.w`` at ``custom_v`` or at the V
+    that ``optimizer="R-default"`` finds.
 
     The matrices come from ``dp`` or from the keyword arguments. ``synthetic``
     (``Y0plot W``) and ``gap`` (``Y1plot - Y0plot W``) need Y1plot and Y0plot.
@@ -109,10 +190,21 @@ def synth(
     ``Sigf.ipop`` and ``Bound.ipop``.
 
     As in R, V is ``abs(custom_v) / sum(custom_v)`` (the sum has no abs()), and
-    ``optimizer`` plays no part once ``custom_v`` is given.
+    ``optimizer`` plays no part once ``custom_v`` is given. Otherwise
+    ``optimizer="R-default"`` runs :func:`r_default_search`, and
+    ``method`` names the winning optim method. A BFGS winner adds
+    :data:`BFGS_WARNING`: BFGS's line search amplifies the last bits that the
+    BLAS build leaves in ``fn.V``, so it can end away from R's point.
+    ``optimizer="All"`` (optimx's every method) is not ported: those results
+    come from R.
     """
-    if custom_v is None:
-        raise ValueError("custom_v is required")
+    if custom_v is None and optimizer != "R-default":
+        if optimizer == "All":
+            raise NotImplementedError(
+                'optimx "All" is not ported; its results come from R: '
+                "reproduction/r/thesis_as_published.R"
+            )
+        raise ValueError("synth() needs custom_v or optimizer='R-default'")
     names = ids = years = None
     if dp is not None:
         X1, X0, Z1, Z0, Y1plot, Y0plot = (
@@ -129,10 +221,19 @@ def synth(
     Z1 = np.asarray(Z1, dtype=float).reshape(-1)
     X0s, X1s = scale_predictors(X0, X1)
 
-    custom_v = np.asarray(custom_v, dtype=float)
-    if custom_v.size != X0.shape[0]:
-        raise ValueError("custom.V misspecified: length(custom.V) != nrow(X1)")
-    V = np.abs(custom_v) / r_sum(custom_v)
+    warnings = []
+    if custom_v is None:
+        best = r_default_search(X0s, X1s, Z0, Z1, margin_ipop, sigf_ipop, bound_ipop)
+        V = normalize_v(best.par)
+        method = best.method
+        if method == "BFGS":
+            warnings.append(BFGS_WARNING)
+    else:
+        custom_v = np.asarray(custom_v, dtype=float)
+        if custom_v.size != X0.shape[0]:
+            raise ValueError("custom.V misspecified: length(custom.V) != nrow(X1)")
+        V = np.abs(custom_v) / r_sum(custom_v)
+        method = "custom_v"
 
     W = solve_w(V, X0s, X1s, margin_ipop, sigf_ipop, bound_ipop)
     synthetic = gap = None
@@ -149,5 +250,6 @@ def synth(
         predictor_names=names,
         control_ids=ids,
         plot_years=years,
-        method="custom_v",
+        method=method,
+        warnings=warnings,
     )

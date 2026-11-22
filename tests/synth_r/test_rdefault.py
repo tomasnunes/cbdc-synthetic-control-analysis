@@ -1,0 +1,136 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""``synth(optimizer="R-default")`` retraces Synth's default V search.
+
+Exactness is asserted only where Nelder-Mead decides the search: BFGS's line
+search amplifies the last bits that the BLAS build leaves in fn.V, so which
+BFGS runs land on R's point depends on the machine.
+"""
+
+from __future__ import annotations
+
+import functools
+
+import numpy as np
+import pytest
+
+from cbdc_scm import paths
+from cbdc_scm.scm import hexio
+from cbdc_scm.scm.synth_r.synth import SynthResult, synth
+
+MATRICES = ("X1", "X0", "Z1", "Z0", "Y1plot", "Y0plot")
+
+
+def load(case: str) -> dict:
+    return hexio.load(paths.FIXTURES / f"{case}.json")
+
+
+@functools.cache
+def run_rdefault(case: str) -> SynthResult:
+    """Python's R-default search on the fixture's matrices and ipop settings."""
+    fixture = load(case)
+    ipop = fixture["spec"]["ipop"] or {}
+    return synth(
+        **{name: fixture[name] for name in MATRICES},
+        optimizer="R-default",
+        **{f"{key}_ipop": value for key, value in ipop.items()},
+    )
+
+
+def weights(case: str) -> dict[str, float]:
+    return dict(zip(load(case)["control_names"], run_rdefault(case).solution_w))
+
+
+def assert_matches_r_levels(case: str, label: str) -> None:
+    """|dW| <= 1e-10; relative loss_v and gaps (on the outcome scale) within 1e-7."""
+    fixture = load(case)
+    run = fixture["runs"][label]
+    r = run_rdefault(case)
+    outcome_scale = np.max(np.abs(fixture["Y0plot"]))
+
+    assert np.max(np.abs(r.solution_w - run["solution_w"])) <= 1e-10
+    assert abs(r.loss_v - run["loss_v"]) <= 1e-7 * run["loss_v"]
+    assert np.max(np.abs(r.gap - run["gap"])) <= 1e-7 * outcome_scale
+
+
+def test_thesis_default_optim_exact():
+    run = load("thesis_default_optim")["runs"]["default"]
+    r = run_rdefault("thesis_default_optim")
+
+    assert np.max(np.abs(r.solution_w - run["solution_w"])) <= 1e-12
+    assert r.method == "Nelder-Mead"
+
+
+@pytest.mark.parametrize("case", ["prop99", "germany_main"])
+def test_rdefault_published_cases(case):
+    assert_matches_r_levels(case, "default")
+
+
+def test_prop99_near_published_weights():
+    # Ruling R13. R's default gives Utah .343, Nevada .236, Montana .182,
+    # Colorado .175 and Connecticut .062; test_rdefault_published_cases holds the
+    # port to those. ADH (2010) published .334/.234/.199/.164/.069 from their own
+    # implementation (different optimiser and starts), so equality is not
+    # expected, only the same five donors at nearby weights.
+    published = {
+        "Utah": 0.334,
+        "Nevada": 0.234,
+        "Montana": 0.199,
+        "Colorado": 0.164,
+        "Connecticut": 0.069,
+    }
+    w = weights("prop99")
+
+    assert set(sorted(w, key=w.get, reverse=True)[:5]) == set(published)
+    for donor, weight in published.items():
+        assert abs(w[donor] - weight) <= 0.02
+
+
+def test_basque_rdefault():
+    # Ruling R20: BFGS decides Basque, so only what survives rounding is asserted.
+    r = run_rdefault("basque")
+    w = weights("basque")
+
+    assert r.method == "BFGS"
+    assert any("BFGS-decided" in warning for warning in r.warnings)
+    assert sorted(w, key=w.get, reverse=True)[:2] == [
+        "Cataluna",
+        "Madrid (Comunidad De)",
+    ]
+    assert w["Cataluna"] == pytest.approx(0.8508, abs=0.01)
+    assert w["Madrid (Comunidad De)"] == pytest.approx(0.1492, abs=0.01)
+
+
+@pytest.mark.xfail(
+    strict=False,
+    reason="BFGS path follows rounding noise (regression start cond ~1.6e12)",
+)
+def test_basque_rdefault_matches_r():
+    # Divergence sentinel (spec §6A): 5.2e-5 on Accelerate, where R's own start
+    # gives 4.6e-5 and a 1e-12 nudge to it anything from 1.4e-7 to 3.6e-3.
+    run = load("basque")["runs"]["default"]
+    r = run_rdefault("basque")
+
+    assert np.max(np.abs(r.solution_w - run["solution_w"])) <= 5e-5
+
+
+@pytest.mark.xfail(strict=False, reason="BFGS path depends on BLAS build")
+def test_germany_train_rdefault_matches_r():
+    # Known miss: |dW| 8.9e-5 on Accelerate.
+    assert_matches_r_levels("germany_train", "default_adhipop")
+
+
+# No R-default assertion exists for the window_2014 thesis case: R ran it only
+# with optimx "All".
+
+
+def test_all_raises():
+    fixture = load("thesis_main")
+    script = "reproduction/r/thesis_as_published.R"
+    with pytest.raises(NotImplementedError, match=script):
+        synth(**{name: fixture[name] for name in MATRICES}, optimizer="All")
+
+
+def test_robust_mode_absent():
+    fixture = load("thesis_main")
+    with pytest.raises(ValueError, match="R-default"):
+        synth(**{name: fixture[name] for name in MATRICES}, optimizer="robust")

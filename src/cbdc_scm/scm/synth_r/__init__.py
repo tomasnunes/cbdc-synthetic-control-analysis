@@ -6,10 +6,12 @@ double is an IEEE double (R 4.3.3 on macOS arm64 made the fixtures):
 
 - :mod:`.rnum`: ``read.csv``'s number parsing, ``mean`` and ``var``;
 - :mod:`.dataprep`: ``Synth::dataprep``;
-- :mod:`.scaling`: ``synth()``'s predictor scaling.
+- :mod:`.scaling`: ``synth()``'s predictor scaling;
+- :mod:`.roptim`: ``optim()``'s Nelder-Mead and BFGS, given the same objective.
 
-:mod:`.ipop` (``kernlab::ipop``) and :mod:`.synth` (``synth()`` at a given V)
-go through LAPACK and BLAS, so they match R closely but not bit for bit.
+:mod:`.ipop` (``kernlab::ipop``) and :mod:`.synth` (``synth()``, at a given V
+or by its default V search) go through LAPACK and BLAS, so they match R closely
+but not bit for bit; a search that BFGS decides can end measurably away from R.
 
 :mod:`.degeneracy` flags predictors whose scaled values are rounding noise.
 """
