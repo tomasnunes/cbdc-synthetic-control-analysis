@@ -29,7 +29,10 @@ make r-record   # about 10-15 minutes
   placebo 12 changes).
 
 It then runs the four scripts below with `TZ=UTC LC_ALL=C`, passing
-`RECORD_OUT` (default: the repository root) as the output root.
+`RECORD_OUT` (default: the repository root) as the output root. Under that
+root it writes only `tests/fixtures/`, `results/thesis-as-published/r/` and
+the two trace files `reproduction/r/sessioninfo.txt` and
+`reproduction/r/library_manifest.txt`.
 
 ## The record library
 
@@ -104,6 +107,20 @@ and per method `method`, `value`, `fevals`, `gevals`, `niter`, `convcode` and
 | `default` | `synth(dp)`; Basque also passes `method = "BFGS"`, as in `?synth` (Synth 1.1-8 ignores it) |
 | `default_adhipop` | `synth(dp, Margin.ipop, Sigf.ipop, Bound.ipop)` with the case's `ipop` (ADH's settings) |
 | `customV_from_train` | `synth(dp, custom.v = V)`, V from `germany_train` `default_adhipop` (ADH 2015's cross-validation) |
+
+The canonical cases read the CSVs under `data/third_party/`, as the Python
+port does, so their fixtures hold R's results on those files, not the
+published tables:
+
+- **Basque:** the CSV keeps 15 significant digits, so its inputs differ from
+  Synth's built-in `basque` by a few 1e-15 relative. The default search is
+  decided by BFGS on a nearly flat surface, so W moves by up to 8.3e-6 from a
+  run on the built-in data and V is not comparable (it moves by up to 0.085).
+  W still rounds to Cataluna .8508, Madrid .1492.
+- **Prop 99:** `synth()` with its defaults gives Utah .343, Nevada .236,
+  Montana .182, Colorado .175, Connecticut .062, not the weights ADH (2010)
+  publish (.334, .234, .199, .164, .069). Reading the Stata copy of the data
+  (`smoking.dta`) instead gives the same weights to within 1e-11.
 
 **`parsed_<dataset>`**: `data` (the CSV), `nrow`, and under `runs["read.csv"]`
 each numeric column's R `type` and `values`. **`dataprep_<case>`**: `name`,
