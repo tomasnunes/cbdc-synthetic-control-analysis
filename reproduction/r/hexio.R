@@ -4,8 +4,17 @@
 # numeric -> "%a" hex string; NA -> null; NaN/Inf/-Inf -> "nan"/"inf"/"-inf";
 # matrix/array -> {"__ndarray__": [...], "shape": [...]} (R is column-major, so
 # as.vector order is already the stored order); named list -> object; unnamed
-# list or atomic vector of length > 1 -> array; length-1 atomic -> scalar.
-# Wrap a length-1 vector in list() to force an array.
+# list -> array.
+#
+# A bare atomic vector is ALWAYS an array, at every length (0, 1, 2, ...), so a
+# data-dependent length never changes the JSON type. Names on an atomic vector
+# are dropped (use a named list for an object). A scalar must be requested
+# explicitly: hex_scalar(x) (x of length 1), or jsonlite::unbox(x).
+
+hex_scalar <- function(x) {
+  if (length(x) != 1L || !is.atomic(x)) stop("hex_scalar needs a length-1 atomic")
+  structure(list(value = unname(unclass(x))), class = "hex_scalar")
+}
 
 hex_encode_number <- function(x) {
   if (is.na(x) && !is.nan(x)) return(NULL)
@@ -16,6 +25,8 @@ hex_encode_number <- function(x) {
 
 hex_encode <- function(x) {
   if (is.null(x)) return(NULL)
+  if (inherits(x, "hex_scalar")) return(hex_encode_atomic(x$value))
+  if (inherits(x, "scalar")) return(hex_encode_atomic(unname(unclass(x))))
   if (is.list(x)) {
     out <- lapply(x, hex_encode)
     if (!is.null(names(x))) names(out) <- names(x)
@@ -27,16 +38,18 @@ hex_encode <- function(x) {
       shape = as.list(dim(x))
     ))
   }
-  one <- function(v) {
-    if (is.character(v)) return(if (is.na(v)) NULL else v)
-    if (is.logical(v)) return(if (is.na(v)) NULL else v)
-    if (is.integer(v)) return(if (is.na(v)) NULL else v)
-    if (is.numeric(v)) return(hex_encode_number(as.double(v)))
-    stop("cannot encode ", class(v)[1])
-  }
-  if (length(x) == 1L) return(one(x))
-  lapply(x, one)
+  lapply(unname(x), hex_encode_one)
 }
+
+hex_encode_one <- function(v) {
+  if (is.character(v)) return(if (is.na(v)) NULL else v)
+  if (is.logical(v)) return(if (is.na(v)) NULL else v)
+  if (is.integer(v)) return(if (is.na(v)) NULL else v)
+  if (is.numeric(v)) return(hex_encode_number(as.double(v)))
+  stop("cannot encode ", class(v)[1])
+}
+
+hex_encode_atomic <- function(v) hex_encode_one(v)
 
 hex_write_json <- function(x, path) {
   json <- jsonlite::toJSON(hex_encode(x), auto_unbox = TRUE, null = "null",

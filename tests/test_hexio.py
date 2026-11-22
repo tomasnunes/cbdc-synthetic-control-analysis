@@ -146,7 +146,7 @@ def test_reads_r_written_file(tmp_path):
     code = (
         f'source("{R_HEXIO}"); '
         "m <- matrix(c(1.5, NA, 3, -0, 5, Inf), nrow = 2); "
-        'hex_write_json(list(v = c(0.1, NA, Inf, -0), s = "tag", m = m, n = c(NaN, -Inf)), '
+        'hex_write_json(list(v = c(0.1, NA, Inf, -0), s = hex_scalar("tag"), m = m, n = c(NaN, -Inf)), '
         f'"{path}")'
     )
     subprocess.run(["Rscript", "-e", code], check=True, capture_output=True)
@@ -166,3 +166,39 @@ def test_reads_r_written_file(tmp_path):
     assert m.shape == (2, 3)
     expected = np.array([[1.5, 3.0, 5.0], [np.nan, -0.0, np.inf]])
     assert _same_bits(m, expected)  # NA arrives as NaN inside arrays; signed zero kept
+
+
+def _r_roundtrip(tmp_path, expr):
+    path = tmp_path / "t.json"
+    code = f'source("{R_HEXIO}"); hex_write_json({expr}, "{path}")'
+    subprocess.run(["Rscript", "-e", code], check=True, capture_output=True)
+    return hexio.load(path)
+
+
+@pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript not installed")
+def test_r_atomic_vector_is_array_at_every_length(tmp_path):
+    out = _r_roundtrip(
+        tmp_path,
+        "list(one = c(1), two = c(0.25, 0.75), none = numeric(0), "
+        "named1 = c(a = 2), named2 = c(BRB = 0.4, JAM = 0.6), chr1 = 'x')",
+    )
+    assert out["one"] == [1.0]
+    assert out["two"] == [0.25, 0.75]
+    assert out["none"] == []
+    assert out["named1"] == [2.0]  # names are dropped, never an object
+    assert out["named2"] == [0.4, 0.6]
+    assert out["chr1"] == ["x"]
+
+
+@pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript not installed")
+def test_r_scalars_are_explicit(tmp_path):
+    out = _r_roundtrip(
+        tmp_path,
+        "list(a = hex_scalar(1), b = hex_scalar('tag'), c = hex_scalar(NA_real_), "
+        "d = jsonlite::unbox(0.5), e = hex_scalar(c(k = 3L)))",
+    )
+    assert out["a"] == 1.0
+    assert out["b"] == "tag"
+    assert out["c"] is None
+    assert out["d"] == 0.5
+    assert out["e"] == 3
