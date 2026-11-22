@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cbdc-scm"
+version = "0.1.0"
+description = "Companion code for a master's thesis on the Bahamas Sand Dollar CBDC: synthetic-control reproduction, correction and update."
+readme = "README.md"
+requires-python = "==3.12.*"
+license = "GPL-2.0-only"
+license-files = ["LICENSE"]
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib",
+    "httpx",
+    "threadpoolctl",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-socket",
+    "hypothesis",
+    "ruff",
+    "pikepdf",
+    "cffconvert",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cbdc_scm"]
+
+[tool.pytest.ini_options]
+addopts = "--disable-socket"
+testpaths = ["tests"]
