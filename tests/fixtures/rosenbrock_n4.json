@@ -1,0 +1,57 @@
+{
+  "n": 4,
+  "fn": "function (x) \n{\n    n <- length(x)\n    sum(100 * (x[-1] - x[-n]^2)^2 + (1 - x[-n])^2)\n}",
+  "start": [
+    "-0x1.3333333333333p+0",
+    "0x1p+0",
+    "-0x1.3333333333333p+0",
+    "0x1p+0"
+  ],
+  "control": {
+    "Nelder-Mead": {
+      "maxit": 500,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "alpha": "0x1p+0",
+      "beta": "0x1p-1",
+      "gamma": "0x1p+1"
+    },
+    "BFGS": {
+      "maxit": 100,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "ndeps": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ]
+    }
+  },
+  "runs": {
+    "Nelder-Mead": {
+      "value": "0x1.1f4b3d05f637bp-18",
+      "par": [
+        "0x1.000e196692bafp+0",
+        "0x1.001d5433a6a9cp+0",
+        "0x1.004199248b764p+0",
+        "0x1.007a434027495p+0"
+      ],
+      "fevals": 475,
+      "gevals": null,
+      "convergence": 0
+    },
+    "BFGS": {
+      "value": "0x1.8a870c0d38863p-24",
+      "par": [
+        "0x1.fff74855ebfcbp-1",
+        "0x1.ffeea5f18acf7p-1",
+        "0x1.ffdd600b969e3p-1",
+        "0x1.ffbaaa4db9b68p-1"
+      ],
+      "fevals": 176,
+      "gevals": 55,
+      "convergence": 0
+    }
+  }
+}

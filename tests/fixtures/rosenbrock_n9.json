@@ -1,0 +1,77 @@
+{
+  "n": 9,
+  "fn": "function (x) \n{\n    n <- length(x)\n    sum(100 * (x[-1] - x[-n]^2)^2 + (1 - x[-n])^2)\n}",
+  "start": [
+    "-0x1.3333333333333p+0",
+    "0x1p+0",
+    "-0x1.3333333333333p+0",
+    "0x1p+0",
+    "-0x1.3333333333333p+0",
+    "0x1p+0",
+    "-0x1.3333333333333p+0",
+    "0x1p+0",
+    "-0x1.3333333333333p+0"
+  ],
+  "control": {
+    "Nelder-Mead": {
+      "maxit": 500,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "alpha": "0x1p+0",
+      "beta": "0x1p-1",
+      "gamma": "0x1p+1"
+    },
+    "BFGS": {
+      "maxit": 100,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "ndeps": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ]
+    }
+  },
+  "runs": {
+    "Nelder-Mead": {
+      "value": "0x1.20040fdb2a2e7p+5",
+      "par": [
+        "-0x1.45daa71126961p-2",
+        "-0x1.a87b3bab4592ep-5",
+        "-0x1.edd6b95bddfcep-4",
+        "-0x1.f639da250a93dp-3",
+        "-0x1.c228f15fd7c4ep-5",
+        "-0x1.9aa1835847768p-3",
+        "-0x1.812f80d11ae1fp-4",
+        "-0x1.9bfaf5cbe6035p-5",
+        "-0x1.117dec11c1d6ep-2"
+      ],
+      "fevals": 502,
+      "gevals": null,
+      "convergence": 1
+    },
+    "BFGS": {
+      "value": "0x1.ea3762f452721p-24",
+      "par": [
+        "0x1.ffff8469f173bp-1",
+        "0x1.ffff30bc7790ap-1",
+        "0x1.fffe990155033p-1",
+        "0x1.fffd6d2c48b9ep-1",
+        "0x1.fffb1879eb98dp-1",
+        "0x1.fff665c867196p-1",
+        "0x1.ffecf055f0c66p-1",
+        "0x1.ffd9f8239b7p-1",
+        "0x1.ffb3efd31c747p-1"
+      ],
+      "fevals": 357,
+      "gevals": 99,
+      "convergence": 0
+    }
+  }
+}

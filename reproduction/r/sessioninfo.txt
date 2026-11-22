@@ -1,0 +1,21 @@
+R version 4.3.3 (2024-02-29)
+Platform: aarch64-apple-darwin20 (64-bit)
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.3-arm64/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.3-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.11.0
+
+locale:
+[1] C
+
+attached base packages:
+[1] stats     graphics  grDevices datasets  utils     methods   base     
+
+other attached packages:
+[1] jsonlite_1.8.8 Synth_1.1-8   
+
+loaded via a namespace (and not attached):
+ [1] minqa_1.2.6         compiler_4.3.3      rgenoud_5.9-0.10   
+ [4] tools_4.3.3         Rcpp_1.0.12         nloptr_2.0.3       
+ [7] optimx_2023-10.21   numDeriv_2016.8-1.1 renv_1.1.4         
+[10] kernlab_0.9-32      pracma_2.4.4       

@@ -1,0 +1,59 @@
+# The record library: every package in the renv project library, with its
+# version, its DESCRIPTION Built field, and the sha256 of every file under
+# its libs/ (paths relative to the package directory).
+
+Rcpp 1.0.12
+  Built: R 4.3.1; aarch64-apple-darwin20; 2024-01-10 02:58:10 UTC; unix
+  47db17e61b3e113d298edb605fbd0fc62e4ec19b8d59d56e299b9d4efd94df87  libs/Rcpp.so
+  104688b80fdfe037a33b1f2d03251988bd592b42c3a90b1570104916c43b9e70  libs/Rcpp.so.dSYM/Contents/Info.plist
+  d298bd3e06b464e73dc2da12469ee21dfffecf087d0bb6e90d95a8bca7b9e818  libs/Rcpp.so.dSYM/Contents/Resources/DWARF/Rcpp.so
+
+Synth 1.1-8
+  Built: R 4.3.3; ; 2025-01-24 12:25:16 UTC; unix
+  (no libs/)
+
+jsonlite 1.8.8
+  Built: R 4.3.1; aarch64-apple-darwin20; 2023-12-04 17:05:52 UTC; unix
+  fc67aa9175290396cf2a32a2c8accee26501f0cb6703b0177020b1483cab4c03  libs/jsonlite.so
+  b0ddd8832d794d51befc4521db1f14f70c1c7e4881184079fd85bb95825b7da5  libs/jsonlite.so.dSYM/Contents/Info.plist
+  e8bde3e974fd568a96cda04497f37d4fc523aad1d6c17754d7dae67d3e2c9af6  libs/jsonlite.so.dSYM/Contents/Resources/DWARF/jsonlite.so
+
+kernlab 0.9-32
+  Built: R 4.3.0; aarch64-apple-darwin20; 2023-04-11 04:34:15 UTC; unix
+  cb3b21f36112e4ccb39782f998082fbacaadd06b1956707d0af42273e5e87720  libs/kernlab.so
+  9822086ba4bc518afda7c1292a5629ea1db59b8f4335bfcf56140a31be320e83  libs/kernlab.so.dSYM/Contents/Info.plist
+  cd2a12ebc7ba9d323b082707ba568128aece62dfb89292d03ec37a620e42391a  libs/kernlab.so.dSYM/Contents/Resources/DWARF/kernlab.so
+
+minqa 1.2.6
+  Built: R 4.3.0; aarch64-apple-darwin20; 2023-09-14 21:02:57 UTC; unix
+  1a12d43237084b49a521bd55bea997ced5d4840dc39eae94348be944699d4547  libs/minqa.so
+  323e78aad8081f76788619e83fcf9df5b343ffa1844bb7fc8ecc3971aef9391d  libs/minqa.so.dSYM/Contents/Info.plist
+  2b356f23da4e1b0bf923d1f689b8aa469c484b9b7b30cc5451aada7d16666c6f  libs/minqa.so.dSYM/Contents/Resources/DWARF/minqa.so
+
+nloptr 2.0.3
+  Built: R 4.3.0; aarch64-apple-darwin20; 2023-04-11 04:51:40 UTC; unix
+  b34a437140b895fb0e3899f12a4a8cf58528465e3e8226c5b89ac0b5b54f52cb  libs/nloptr.so
+  1946efbd2d2b499a522243d026902d3900be89950ef00bbecde2a374d3cd30ab  libs/nloptr.so.dSYM/Contents/Info.plist
+  f743270881e18bdb11683fee276747733d98ebf1d02b909750b4c318b48ced83  libs/nloptr.so.dSYM/Contents/Resources/DWARF/nloptr.so
+
+numDeriv 2016.8-1.1
+  Built: R 4.3.0; ; 2023-04-11 04:31:36 UTC; unix
+  (no libs/)
+
+optimx 2023-10.21
+  Built: R 4.3.1; ; 2023-10-24 15:42:01 UTC; unix
+  (no libs/)
+
+pracma 2.4.4
+  Built: R 4.3.1; ; 2023-11-15 03:13:35 UTC; unix
+  (no libs/)
+
+renv 1.1.4
+  Built: R 4.3.3; ; 2025-03-20 19:48:35 UTC; unix
+  2173e735503a943b3ff2e0fc6c60fc9c0f9732171f68ba0c58a2b2164c25e209  libs/renv.so
+
+rgenoud 5.9-0.10
+  Built: R 4.3.1; aarch64-apple-darwin20; 2023-12-16 00:07:11 UTC; unix
+  0d6139f6f3d73990b50688439622596e29fab1d34c45caa4607b837793306bdc  libs/rgenoud.so
+  b3b4947950e3a150ba1e027404a1d052c57115d358eec4eab9355aae9cfefb5f  libs/rgenoud.so.dSYM/Contents/Info.plist
+  14821d12614007fe593c737a89ac0543a563bb7c352ebe351ec6996be0a15fee  libs/rgenoud.so.dSYM/Contents/Resources/DWARF/rgenoud.so

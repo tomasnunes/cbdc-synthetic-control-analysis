@@ -1,0 +1,81 @@
+{
+  "base_case": "thesis_main",
+  "gap_year": 2023,
+  "better_v": [
+    "0x1.e7bbdb59589cdp-1",
+    "0x1.2e054bd8eddd2p-12",
+    "0x1.fa202d30d329ep-7",
+    "0x1.0527f5860cbdfp-9",
+    "0x1.06d73ebdc1268p-7",
+    "0x1.fc9d6fafedf21p-7",
+    "0x1.0b6f303c21ed1p-10",
+    "0x1.5836daae083cdp-19",
+    "0x1.4e6d79abb9981p-8"
+  ],
+  "runs": {
+    "decimal_roundtrip": {
+      "loss_v": "0x1.253547459c50cp-6",
+      "solution_w": [
+        "0x1.d04ad04f8b2p-21",
+        "0x1.555a10ea58d8p-19",
+        "0x1.1e3a98716164ap-2",
+        "0x1.df36f11fec61ep-3",
+        "0x1.9694974ce508p-20",
+        "0x1.412518ca39b5cp-5",
+        "0x1.6b75d2cef7c8p-20",
+        "0x1.b035bca6ba9p-19",
+        "0x1.6102a080e2bcp-13",
+        "0x1.d81d1c265558p-19",
+        "0x1.3c18212975e38p-3",
+        "0x1.31425b5bbb47p-3",
+        "0x1.5c809ecfe8abbp-5",
+        "0x1.d097a89d54d8p-20",
+        "0x1.9e5fefb215a2p-4"
+      ],
+      "solution_v": [
+        "0x1.168b054828a1cp-9",
+        "0x1.2f92bc83e97e3p-11",
+        "0x1.04eee51cff571p-4",
+        "0x1.5f27e6b1e5d3p-6",
+        "0x1.80e26085ccbb9p-1",
+        "0x1.20ba760cba9p-3",
+        "0x1.5a1b12fc77349p-9",
+        "0x1.f323cca2542dep-10",
+        "0x1.e8725c07b0b03p-7"
+      ],
+      "gap_2023": "-0x1.c8567b3cdb62ap-1"
+    },
+    "better_v": {
+      "loss_v": "0x1.3e1771517188bp-7",
+      "solution_w": [
+        "0x1.b156986b57f4p-17",
+        "0x1.0b89cd9795b4p-17",
+        "0x1.902e915aee56ap-4",
+        "0x1.83d7bc2f9f132p-6",
+        "0x1.3a57353e7db8p-17",
+        "0x1.855c417b91a62p-2",
+        "0x1.6dafcbb3f33c3p-5",
+        "0x1.6fbf94dcd2b8p-21",
+        "0x1.6c45554ffc84p-14",
+        "0x1.135bac7372dcp-17",
+        "0x1.60c6e001ba8cp-18",
+        "0x1.2634bbe179789p-2",
+        "0x1.659a75ebf53a2p-4",
+        "0x1.868624104f1cp-18",
+        "0x1.4395735bb007fp-4"
+      ],
+      "solution_v": [
+        "0x1.e7bbdb59589cdp-1",
+        "0x1.2e054bd8eddd2p-12",
+        "0x1.fa202d30d329ep-7",
+        "0x1.0527f5860cbdfp-9",
+        "0x1.06d73ebdc1268p-7",
+        "0x1.fc9d6fafedf21p-7",
+        "0x1.0b6f303c21ed1p-10",
+        "0x1.5836daae083cdp-19",
+        "0x1.4e6d79abb9981p-8"
+      ],
+      "gap_2023": "-0x1.0649a54cebb31p+0"
+    }
+  }
+}

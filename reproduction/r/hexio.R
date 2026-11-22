@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Hex-float JSON writer; same format as src/cbdc_scm/scm/hexio.py.
+# Hex-float JSON writer; same format as src/cbdc_scm/scm/hexio.py. Also
+# write_sha256sums(), which rewrites tests/fixtures/SHA256SUMS.
 #
 # numeric -> "%a" hex string; NA -> null; NaN/Inf/-Inf -> "nan"/"inf"/"-inf";
 # matrix/array -> {"__ndarray__": [...], "shape": [...]} (R is column-major, so
@@ -56,4 +57,26 @@ hex_write_json <- function(x, path) {
                            digits = NA, pretty = TRUE)
   writeLines(json, path)
   invisible(path)
+}
+
+# sha256 hex digest of each file, in order. R 4.3 has no sha256, so this calls
+# the system's `shasum -a 256`.
+sha256_files <- function(paths) {
+  if (!length(paths)) return(character())
+  out <- system2("shasum", c("-a", "256", shQuote(paths)), stdout = TRUE)
+  if (!is.null(attr(out, "status")) || length(out) != length(paths)) {
+    stop("shasum failed")
+  }
+  substr(out, 1L, 64L)
+}
+
+# Rewrite <fixtures_dir>/SHA256SUMS over every fixture file (hidden files and
+# the manifest itself excluded), in `shasum -a 256` format, sorted bytewise.
+# Every R make target that writes fixtures calls this last.
+write_sha256sums <- function(fixtures_dir) {
+  files <- list.files(fixtures_dir, recursive = TRUE)
+  files <- sort(setdiff(files, "SHA256SUMS"), method = "radix")
+  digests <- sha256_files(file.path(fixtures_dir, files))
+  writeLines(paste0(digests, "  ", files), file.path(fixtures_dir, "SHA256SUMS"))
+  invisible(files)
 }

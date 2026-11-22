@@ -1,0 +1,49 @@
+{
+  "n": 2,
+  "fn": "function (x) \n{\n    n <- length(x)\n    sum(100 * (x[-1] - x[-n]^2)^2 + (1 - x[-n])^2)\n}",
+  "start": [
+    "-0x1.3333333333333p+0",
+    "0x1p+0"
+  ],
+  "control": {
+    "Nelder-Mead": {
+      "maxit": 500,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "alpha": "0x1p+0",
+      "beta": "0x1p-1",
+      "gamma": "0x1p+1"
+    },
+    "BFGS": {
+      "maxit": 100,
+      "reltol": "0x1p-26",
+      "abstol": "-inf",
+      "ndeps": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ]
+    }
+  },
+  "runs": {
+    "Nelder-Mead": {
+      "value": "0x1.7b0a8d5258488p-24",
+      "par": [
+        "0x1.00110c6751b56p+0",
+        "0x1.002129427622ep+0"
+      ],
+      "fevals": 195,
+      "gevals": null,
+      "convergence": 0
+    },
+    "BFGS": {
+      "value": "0x1.48c50971590cbp-25",
+      "par": [
+        "0x1.ffe65dde3fd47p-1",
+        "0x1.ffccab6f2bb5ep-1"
+      ],
+      "fevals": 118,
+      "gevals": 38,
+      "convergence": 0
+    }
+  }
+}
