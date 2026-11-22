@@ -128,6 +128,8 @@ def test_privacy_check_staged_only(tmp_path):
         ("x\n\nCo-Authored-By: Someone <" + NOREPLY + ">", False),
         ("x\n\nco-authored-by: Someone", False),
         ("x\n\nGenerated " + "with a tool", False),
+        ("fix: fixtures regenerated " + "with R 4.3.3", True),
+        ("docs: generated " + "without seeds", True),
         ("x\n\nreach me at " + OTHER_EMAIL, False),
         ("x\n\nreach me at " + NOREPLY, True),
     ],

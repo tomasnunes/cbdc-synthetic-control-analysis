@@ -1,3 +1,4 @@
 #!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
 # Block commits that leak local paths or e-mail addresses.
 exec python3 "$(git rev-parse --show-toplevel)/scripts/privacy_check.py" --staged

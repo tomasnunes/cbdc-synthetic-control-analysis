@@ -31,7 +31,9 @@ ATTRIBUTION = {
     "co-author trailer": re.compile(
         r"^\s*co-authored-by:", re.IGNORECASE | re.MULTILINE
     ),
-    "generated-with line": re.compile(r"generated with", re.IGNORECASE),
+    "generated-with line": re.compile(
+        r"^\W*generated with\b", re.IGNORECASE | re.MULTILINE
+    ),
 }
 
 

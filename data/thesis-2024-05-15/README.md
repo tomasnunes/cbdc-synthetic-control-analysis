@@ -23,10 +23,10 @@ The test suite checks this value (`tests/test_scaffold.py`).
 Two other copies of the file exist and do not reproduce the published numbers.
 They are not used.
 
-| Copy | sha256 (prefix) |
+| Copy | sha256 |
 |---|---|
-| the GitHub copy | `d3015aff...` |
-| `synthetic-control-dataset-bahamas-yearly-2.csv` | `b49657dc...` |
+| the GitHub copy | only the prefix `d3015aff` is known; the full hash was not recorded |
+| `synthetic-control-dataset-bahamas-yearly-2.csv` | `b49657dcbe7c544c085948ea915a24e16aa7a45f30bd702a970fef2103f9ae39` |
 
 ## Placeholder zeros
 
