@@ -13,7 +13,7 @@ from cbdc_scm.scm.synth_r.synth import normalize_v, synth
 
 # (case, run label). germany_train uses ADH's ipop settings from its spec; every
 # other case uses the defaults.
-ORACLE = [
+R_CASES = [
     ("thesis_main", "All"),
     ("thesis_default_optim", "default"),
     *[(f"thesis_loo_{c}", "All") for c in (4, 5, 7, 8, 13, 14, 16)],
@@ -26,10 +26,10 @@ ORACLE = [
     ("germany_cv", "customV_from_train"),
 ]
 
-# Ruling R19: these outcomes are levels (up to ~4e4), so an absolute 1e-12 gap is
-# below one ulp, and LAPACK rounding that ipop amplifies moves W by ~1e-12. They
-# get 1e-10 bounds on W, on loss_v relative to itself, and on the gap relative to
-# the outcome scale.
+# These outcomes are levels (up to ~4e4), so an absolute 1e-12 gap is below one
+# ulp, and LAPACK rounding that ipop amplifies moves W by ~1e-12. They get 1e-10
+# bounds on W, on loss_v relative to itself, and on the gap relative to the
+# outcome scale.
 LEVEL_CASES = {"prop99", "germany_main", "germany_train", "germany_cv"}
 
 
@@ -50,7 +50,7 @@ def ipop_kwargs(fixture: dict) -> dict:
     }
 
 
-@pytest.mark.parametrize("case,label", ORACLE)
+@pytest.mark.parametrize("case,label", R_CASES)
 def test_fixed_v_matches_r(case, label, load_fixture):
     fixture = load_fixture(case)
     run = fixture["runs"][label]

@@ -55,15 +55,20 @@ can give. Two caveats decide how to read the gap:
 
 - **The donors.** Nine of the 15 donors launched digital currencies of their
   own during 2021-23 (DCash in the eight Eastern Caribbean Currency Union
-  members, JAM-DEX in Jamaica), which the thesis's own donor criterion rules
-  out. They carry 52% of the synthetic's weight. Without them the 2023 gap
-  shrinks to −0.4384 pp and the Bahamas ranks 4 of 7 (p = 0.571, N = 7,
-  floor 0.143).
+  (ECCU) members, JAM-DEX in Jamaica), which the thesis's own donor criterion
+  rules out. They carry 52% of the synthetic's weight. Without them the 2023
+  gap shrinks to −0.4384 pp and the Bahamas ranks 4 of 7 (p = 0.571, N = 7,
+  floor 0.143). That change comes from Jamaica: the fit without all nine is
+  exactly the fit without Jamaica alone (gap −0.4384 pp), while dropping only
+  the eight DCash donors gives −1.1483 pp (rank 1 of 8, at the floor 0.125).
 - **Monetary policy.** The Bahamian dollar is pegged 1:1 to the US dollar,
-  while 58% of the synthetic's weight sits on donors that set their own
-  monetary policy (Jamaica, Trinidad and Tobago, the Dominican Republic, Fiji,
-  Mauritius), several of which raised rates in 2022-23. With dollar-peg donors
-  only, the gap disappears (+0.1229 pp, rank 10 of 11).
+  while 58% of the synthetic's weight sits on donors without a hard US-dollar
+  peg (Jamaica, Trinidad and Tobago, the Dominican Republic, Fiji, Mauritius),
+  several of which raised rates in 2022-23. With dollar-peg donors only, the
+  gap disappears (+0.1229 pp, rank 10 of 11), though this pool fits the
+  pre-period six times worse (MSPE 0.0491 against 0.0079, where the MSPE is
+  the mean squared gap over 2010-2020 and lower is closer), which is why the
+  thesis rejected it (footnote 26).
 
 So the gap is not robust to removing donors that launched their own digital
 currencies or set independent monetary policy, and there is no reliable
@@ -121,9 +126,9 @@ same.
 <!-- fragility -->
 - **Tiny changes move the published result.** The same R code fed inputs that
   differ by about 1e-15 gives a pre-period MSPE of 0.0179 instead of 0.0107;
-  R reaches a lower loss (0.0097) at another V, so the published optimum is
-  not a minimum; and across optimizers and fit windows the 2023 gap runs from
-  −0.04 to −1.22.
+  R reaches a lower MSPE (0.0097) at another choice of the predictor weights
+  V, so the published optimum is not a minimum; and across optimizers and fit
+  windows the 2023 gap runs from −0.04 to −1.22.
 <!-- /fragility -->
 - **The corrected estimate.** Matching the demeaned deposit rate itself is a
   convex problem with one optimal fit; its weights are certified unique and two
@@ -131,14 +136,16 @@ same.
   as published.
 - **The donor-pool caveat.** Nine donors ran digital currencies during the
   post-period, against the thesis's own criterion, and the gap shrinks or
-  vanishes without them or without the donors that set their own monetary
-  policy (table below).
-- **What survives from the thesis:** the sign and rough size of the gap;
-  leave-one-out (all 7 corrected gaps are negative, where 2 of 7 published
-  ones were positive); and the conclusion of no clear effect (p = 0.125 with
-  all donors, N = 16, floor 0.0625; higher with the clean pools). **What does not:** that the
-  Bahamas had "the most pronounced" placebo gap (Saint Vincent and the
-  Grenadines ranks above it), and robustness to the choice of donors.
+  vanishes without them or with US-dollar-peg donors only (table below).
+- **What survives from the thesis:** the sign and rough size of the gap under
+  the corrected estimator on the thesis pool (−1.0822 published, −1.0235
+  corrected); leave-one-out (all 7 corrected gaps are negative, where 2 of 7
+  published ones were positive); and the conclusion of no clear effect:
+  p = 0.125 with all donors (N = 16, floor 0.0625) and without the DCash
+  donors (N = 8, at its floor 0.125); 0.571 without the DCash and JAM-DEX
+  donors (N = 7, floor 0.143). **What does not:** that the Bahamas had "the
+  most pronounced" placebo gap (Saint Vincent and the Grenadines ranks above
+  it), and robustness to the choice of donors.
 - `reproduction/r/thesis_as_published.R` is a 2026 reconstruction of the
   specification the thesis reports, validated digit by digit; no 2024 file
   contains it.
@@ -165,20 +172,25 @@ Every donor pool gets its own fit and its own placebo test
 - **Fit window.** Fits that start in any year from 2010 to 2016, each demeaned
   over its own years, give 2023 gaps from −0.9486 pp (from 2016) to
   −1.6705 pp (from 2014) ([`windows.csv`](results/robustness/windows.csv)).
-- **ADH with covariates in levels.** The thesis's nine covariates in levels,
-  under two explicit rules for the CSV's missing values and two optimizers,
-  give 2023 gaps from −0.1534 to +0.3366 pp, with pre-period MSPEs of 0.0227
-  to 0.0687. The outcome-only fit on the same donors gives −0.6930 pp (rule A,
-  12 donors) and −1.0235 pp (rule B, 13 donors)
-  ([`adh_levels.csv`](results/robustness/adh_levels.csv)).
+- **ADH with covariates in levels.** ADH (Abadie, Diamond and Hainmueller's
+  synthetic control with covariates), run on the thesis's nine covariates in
+  levels under two explicit rules for the CSV's missing values (rules A and B,
+  defined in the
+  [methodology](docs/methodology.md#robustness-adh-with-covariates-in-levels))
+  and with two optimizers, gives 2023 gaps from −0.1534 to +0.3366 pp, with
+  pre-period MSPEs of 0.0227 to 0.0687. The outcome-only fit on the same
+  donors gives −0.6930 pp (rule A, 12 donors) and −1.0235 pp (rule B, 13
+  donors) ([`adh_levels.csv`](results/robustness/adh_levels.csv)).
 - **Cross-validation.** Fitted on 2010-2015 and judged on 2016-2020, the
   outcome-only fit has a validation MSPE of 0.0669 (all 15 donors) or 0.0884
   (the rule A and B donors), against 0.2706 to 0.4414 for ADH with covariates
   in levels ([`cross_validation.csv`](results/robustness/cross_validation.csv)).
 - **No demeaning.** A plain synthetic control on the deposit rates in levels
   gives a 2023 gap of +0.0057 pp, but its pre-period MSPE is 0.1402, 18 times
-  the lead's: in levels the Bahamas lies below the donors' range, which is why
-  the thesis demeaned
+  the lead's. In levels the Bahamas is among the lowest-rate units (only
+  Barbados is lower from 2017), and its rate falls from 3.44% to 0.45% over
+  2010-2020, a path no weighted average of the donors' levels follows. The
+  thesis demeaned to bring it inside the donors' convex hull (p. 17)
   ([`demeaning_variants.csv`](results/robustness/demeaning_variants.csv)).
 
 **In-time placebo.** Pretending the launch happened in 2016, with the fit on
@@ -192,10 +204,10 @@ pretending it happened in 2017 produces up to 0.66 pp. The real 2023 gap,
 None of these is tested here; they are the candidate explanations from the
 thesis, its defence and the data.
 
-- **Sticky deposit rates in a concentrated banking sector.** A few large
-  banks set deposit rates and adjust them slowly, if at all (thesis
-  pp. 24-25, citing Neumark & Sharpe 1992, Hannan & Berger 1991 and Driscoll &
-  Judson 2013).
+- **Sticky deposit rates in a concentrated banking sector.** The thesis
+  argues that, as in many countries, a few dominant banks set deposit rates
+  and adjust them sluggishly (thesis pp. 24-25, citing Neumark & Sharpe 1992,
+  Hannan & Berger 1991 and Driscoll & Judson 2013).
 - **Excess liquidity.** Bahamian banks hold excess liquidity, have few places
   to invest it and do not borrow from the central bank, so they have no need
   to compete for deposits (defence, slide 7; described here, since no
@@ -217,7 +229,7 @@ thesis, its defence and the data.
 - **Identifying assumption** (Ferman & Pinto 2021): after demeaning, no shock
   after 2020 affects the Bahamas differently from its synthetic. The 2022-23
   rate cycle is a plausible violation, because the synthetic leans on donors
-  with their own monetary policy.
+  without a hard US-dollar peg.
 - **Low power.** With 16 units the smallest possible p is 0.0625; in the
   pools without the digital-currency donors it rises to 0.125-0.143. Every p
   in this repository is printed with its N and floor.
@@ -225,11 +237,12 @@ thesis, its defence and the data.
   thesis data and four in the update, with the deposit rate as the only
   outcome the data allow.
 - **Partial years.** Some annual values average fewer than 12 months
-  (Trinidad and Tobago in 2022, 2024 and 2025); every table that uses them
-  says so ([data](docs/data.md#partial-years)).
+  (Trinidad and Tobago in 2022, 2024 and 2025; Barbados in 2023 on the thesis
+  data). The tables in `results/update` say so; the thesis-data tables do not
+  record monthly coverage ([data](docs/data.md#partial-years)).
 - **Data revisions.** The current IMF and World Bank series revise some thesis
-  values, and broad money to GDP cannot be reproduced at all; this matters only
-  for the covariates-in-levels row
+  values, and broad money to GDP cannot be reproduced from the current WDI (41
+  of 177 values match); this matters only for the covariates-in-levels row
   ([bridge check](docs/data.md#the-bridge-check)).
 - **R reproduction.** The as-published record reproduces bit for bit on the
   machine that made it (macOS on Apple silicon, R 4.3.3, reference BLAS); it
@@ -249,10 +262,14 @@ make fetch      # pull current IMF and World Bank data into data/raw/<date>/
 make update     # rebuild the panel and the update from data/raw/CURRENT
 ```
 
-Nothing but `make fetch` touches the network. The R targets (`make r-record`,
+Of the Python targets only `make fetch` touches the network; the R targets
+need a one-time `renv::restore()`, which does. The R targets (`make r-record`,
 `make r-robustness`, `make crosscheck-r`) rebuild the R fixtures inside pinned
 renv libraries and run only on macOS on Apple silicon; see
 [`reproduction/r/README.md`](reproduction/r/README.md).
+
+To run the privacy check (no local paths or e-mail addresses) before every
+commit, enable the repository's hook once: `git config core.hooksPath .githooks`.
 
 ## Repo map
 
@@ -288,7 +305,11 @@ Project 22209) and POR Norte (Social Sciences DataLab, Project 22209).
 ## Licences
 
 - **Code:** GPL-2.0-only ([`LICENSE`](LICENSE)). The Synth port translates
-  GPL code from R, Synth and kernlab, and each ported file names its source.
+  GPL code from R 4.3.3 (The R Core Team, the R Foundation, Robert Gentleman
+  and Ross Ihaka), Synth 1.1-8 (Jens Hainmueller and Alexis Diamond), kernlab
+  0.9-32 (Alexandros Karatzoglou) and optimx 2023-10.21 (John C. Nash and Ravi
+  Varadhan). Each ported file names its source files and their copyright
+  holders.
 - **Documentation and figures:** CC BY 4.0 ([`LICENSE-docs`](LICENSE-docs)),
   except the thesis and slides PDFs, which are the author's and are included
   for reference.

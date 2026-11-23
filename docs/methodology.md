@@ -52,22 +52,27 @@ data enter the fit.
   time-varying shock after 2020 affects the Bahamas differently from its
   synthetic. The main threat is the 2022-23 rate cycle: the Bahamas pegs its
   dollar 1:1 to the US dollar and its deposit rate stayed flat, while 58% of
-  the synthetic's weight sits on donors with their own monetary policy
-  (Jamaica, Trinidad and Tobago, the Dominican Republic, Fiji, Mauritius).
+  the synthetic's weight sits on donors without a hard US-dollar peg (Jamaica,
+  Trinidad and Tobago, the Dominican Republic, Fiji, Mauritius).
 
 ### Solver and certificates
 
 [`src/cbdc_scm/scm/simplex.py`](../src/cbdc_scm/scm/simplex.py) solves the
 problem exactly: a non-negative least-squares start and a primal active-set
 method. Each fit returns a KKT certificate
-(stationarity, complementarity and feasibility residuals, each at most 1e-10).
+(stationarity, complementarity and feasibility residuals). The residuals are
+absolute, so they scale with the outcome squared; on the thesis fits each is
+at most 1e-10.
 
-Weights are checked for uniqueness on every fit used for inference
-([`certificates.csv`](../results/thesis-corrected/certificates.csv)):
+Every outcome-only fit runs the uniqueness check;
+[`certificates.csv`](../results/thesis-corrected/certificates.csv) records the
+main, 2014-window, leave-one-out and placebo fits:
 
-1. They are certified unique when `[Z0_S; 1']` (the active donors' fit-period
-   outcomes, with a row of ones) has full column rank and complementarity is
-   strict.
+1. The weights are certified unique when `[Z0_S; 1']` (the active donors'
+   fit-period outcomes, with a row of ones) has full column rank and
+   complementarity is strict: every zero weight's multiplier exceeds 1e-10
+   times the problem's scale (the largest absolute entry of `Z0'Z0` and
+   `Z0'Z1`, or 1 if that is smaller).
 2. Otherwise, `2J` linear programs find the smallest and largest value of each
    weight over the optimal set, `|Z0 w - Z0 w*|_inf <= 1e-9`; a range no wider
    than 1e-7 counts as collapsed.
@@ -159,9 +164,9 @@ separates the effect of the method from that of the smaller pool. The run that
 keeps the placeholders as data is reported once, labelled invalid.
 
 **Cross-validation** ([`cross_validation.csv`](../results/robustness/cross_validation.csv)):
-train on 2010-2015 and validate on 2016-2020, with the outcome and the
-covariates demeaned and averaged over the training years only, in the spirit
-of Abadie, Diamond & Hainmueller (2015).
+train on 2010-2015 and validate on 2016-2020, with the outcome demeaned over
+the training years and the covariates, in levels, averaged over them, in the
+spirit of Abadie, Diamond & Hainmueller (2015).
 
 **Theory check** ([`theory.csv`](../results/robustness/theory.csv)): R Synth
 with the 11 demeaned pre-period outcomes as its only predictors and `optimx
@@ -182,7 +187,7 @@ thesis reports, validated by reproducing every published digit; it is not the
 original 2024 code.
 
 `src/cbdc_scm/scm/synth_r/` is a faithful port of every deterministic step of R
-Synth 1.1.8: the CSV parse, `dataprep`, predictor scaling, the
+Synth 1.1-8: the CSV parse, `dataprep`, predictor scaling, the
 `kernlab::ipop` inner solve, and W, loss and gaps at a given V. At R's V it
 matches all 25 thesis runs, with W within 1.7e-14 and gaps within 5.1e-14
 ([`verification.csv`](../results/thesis-as-published/verification.csv)). Its
@@ -217,6 +222,8 @@ published weights only loosely (the same five donors, each within 0.02).
 - `make check-results` regenerates every result into a temporary directory and
   compares the numeric tables with the committed ones within a relative
   tolerance of 1e-9 and an absolute one of 1e-12 (Accelerate on macOS and
-  OpenBLAS on Linux differ in the last bits); display tables must match
-  exactly.
+  OpenBLAS on Linux differ in the last bits). In the display tables the
+  numbers must agree within one unit of the fourth decimal, since that noise
+  can flip a last digit near a rounding tie, and the text must match exactly;
+  a value that rounds to zero prints as `0.0000`, never `-0.0000`.
 - No analysis or test touches the network; only `make fetch` does.

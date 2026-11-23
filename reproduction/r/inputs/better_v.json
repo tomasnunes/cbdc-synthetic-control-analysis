@@ -1,5 +1,5 @@
 {
- "about": "A V for the thesis main fit at which R's own synth(custom.v = V) gives loss_v 0.00970738442528, below the published 0.01069564576876. Found in 2026 by the Python port's local search on the thesis main problem (the bake-off's impl-a robust search), copied bit for bit as hex floats. Predictor order as in reproduction/specs.json thesis_main.",
+ "about": "A V for the thesis main fit at which R's own synth(custom.v = V) gives loss_v 0.00970738442528, below the published 0.01069564576876. Found in 2026 by a local search with the Python port on the thesis main problem, copied bit for bit as hex floats. Predictor order as in reproduction/specs.json thesis_main.",
  "V": [
   "0x1.e7bbdb59589cdp-1",
   "0x1.2e054bd8eddd2p-12",

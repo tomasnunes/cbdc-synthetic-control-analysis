@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# How fragile the published thesis fit is (spec §2a). Each entry reruns the
-# thesis main fit with one change and records loss_v, W, V and the 2023 gap:
+# How fragile the published thesis fit is (docs/replication-notes.md, section
+# 1). Each entry reruns the thesis main fit with one change and records loss_v,
+# W, V and the 2023 gap:
 #   decimal_roundtrip  X0, X1, Z0, Z1 written to decimal JSON with
 #                      jsonlite::write_json(digits = NA), read back, and passed
 #                      to synth(optimxmethod = "All") (inputs change by ~1e-15)
@@ -8,9 +9,9 @@
 #                      inputs/better_v.json: a lower loss than the published one
 #
 # The optional scaling_division entry (X / sd instead of synth.R's X * (1/sd))
-# is left out: the main run with that change does not reproduce the bake-off's
-# figure, which came from a single nlminb run, not from synth()'s two-start
-# optimx "All" search.
+# is left out: the main run with that change does not reproduce the figure an
+# earlier 2026 run reported, which came from a single nlminb run, not from
+# synth()'s two-start optimx "All" search.
 #
 # Writes tests/fixtures/sensitivity.json and the same file to
 # results/thesis-as-published/r/.

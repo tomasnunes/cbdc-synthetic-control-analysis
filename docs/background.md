@@ -9,10 +9,10 @@ public (thesis p. 3).
 
 - **Design.** Wallets come in two tiers: without identity checks, a holding
   limit of $500 and transactions of up to $1,500 a month; with them, a holding
-  limit of $8,000 and transactions of up to $10,000 (thesis p. 10; Bahamian
-  dollars, pegged 1:1 to the US dollar since 1966). The Sand Dollar pays no
-  interest. Holding limits are meant to stop deposits from draining out of
-  banks.
+  limit of $8,000 and transactions of up to $10,000, in Bahamian dollars
+  (thesis p. 10), which have been pegged 1:1 to the US dollar since 1966
+  (footnote 26, p. 21). The Sand Dollar pays no interest. Holding limits are
+  meant to stop deposits from draining out of banks.
 - **Adoption** has stayed low: 0.2% of the Bahamian currency in circulation in
   the first quarter of 2023 (thesis p. 10, from CBOB data), and about 0.43% in
   March 2026 (CBOB, Quarterly Statistical Digest, May 2026, Table 1.2).

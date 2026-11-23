@@ -2,14 +2,15 @@
 """Analysis 05: robustness of the corrected estimate on the frozen thesis data.
 
 - ``adh_levels``: ADH with the covariates in levels under the missing-data
-  rules (spec §9). The nested-V numbers come from R (``make r-robustness``,
-  ``tests/fixtures/robustness_levels.json``) and are verified here by
-  ``synth()`` at R's V (``max_dw_at_r_v``). Each rule sits next to the
-  outcome-only fit on the same donors, which separates the effect of the
-  method from that of the smaller pool. The run that keeps the 0.0
+  rules A and B (``docs/methodology.md``). The nested-V numbers come from R
+  (``make r-robustness``, ``tests/fixtures/robustness_levels.json``) and are
+  verified here by ``synth()`` at R's V (``max_dw_at_r_v``). Each rule sits
+  next to the outcome-only fit on the same donors, which separates the effect
+  of the method from that of the smaller pool. The run that keeps the 0.0
   placeholders as data is reported once, labelled invalid.
-- ``cross_validation``: train 2010-2015, validate 2016-2020, outcome and
-  covariates demeaned and averaged over the training years only.
+- ``cross_validation``: train 2010-2015, validate 2016-2020, with the outcome
+  demeaned over the training years and the covariates, in levels, averaged
+  over them.
 - ``demeaning_variants``: demeaned over the fit window (the lead) and not
   demeaned (plain SC).
 - ``windows``: fits starting 2010 to 2016 and ending 2020, each demeaned over
@@ -17,7 +18,7 @@
 - ``theory``: R ``Synth`` with the 11 demeaned outcome lags as its only
   predictors (``robustness_theory.json``) against the outcome-only optimum.
   Within a relative MSPE gap of 1e-3 and max |dw| of 1e-2 it is a ``test`` of
-  the equivalence, otherwise an ``illustration`` (spec §6B).
+  the equivalence, otherwise an ``illustration``.
 
 Writes to ``<results>/robustness/``.
 """

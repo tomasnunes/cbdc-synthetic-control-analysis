@@ -27,7 +27,7 @@ None. The R object is written as it is: strings quoted, missing values as
 Run in an empty directory, with Synth 1.1-8 installed (R 4.3.3 was used):
 
 ```r
-stopifnot(packageVersion("Synth") == "1.1.8")
+stopifnot(packageVersion("Synth") == "1.1-8")
 data("basque", package = "Synth")
 write.csv(basque, "data.csv", row.names = FALSE)
 ```

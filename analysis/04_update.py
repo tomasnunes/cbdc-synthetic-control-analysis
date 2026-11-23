@@ -2,8 +2,8 @@
 """Analysis 04: the post-thesis update on the rebuilt panel.
 
 Reads the panel that analysis 03 writes (``paths.PANEL``) and the frozen
-thesis CSV, and writes to ``<results>/update/`` (spec §7, update details, and
-§6C, update inference):
+thesis CSV, and writes to ``<results>/update/`` (``docs/methodology.md``, the
+update):
 
 - ``weights``: ``fixed_to_2024``, the 2010-2020 outcome-only weights on the 14
   donors with deposit data in every year 2010-2024. BB, which has none after

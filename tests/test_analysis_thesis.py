@@ -98,7 +98,7 @@ def test_verification_all_pass(results):
 def test_fragility_table(results):
     fragility = read(results, "thesis-as-published", "fragility").set_index("variant")
     # variant: (loss_v, 2023 gap). The loss_v pins are R's loss_v (tests/fixtures/)
-    # to 10 significant digits; rounded to 7 decimal places they are the plan's.
+    # to 10 significant digits.
     expect = {
         "published": (0.01069564577, -1.082),
         "decimal_roundtrip": (0.01789600334, None),

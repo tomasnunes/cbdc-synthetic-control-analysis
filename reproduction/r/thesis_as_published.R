@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
 # 2026 reconstruction of the specification reported in the thesis; no
-# committed 2024 script contains it (spec §2e). It is validated by reproducing
-# every published digit (main MSPE 0.01069564576876).
+# committed 2024 script contains it (docs/replication-notes.md, section 5). It
+# is validated by reproducing every published digit (main MSPE
+# 0.01069564576876).
 #
 # The thesis runs, as reported: Synth 1.1-8 on the frozen thesis CSV, outcome
 # FIDR_PA_DM, the nine *_DM predictors (each averaged over 2010-2020), fit

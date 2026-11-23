@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# R 4.3.3, src/appl/optim.c:
+#   Copyright (C) 1999-2014 The R Core Team
+# R 4.3.3, src/library/stats/src/optim.c:
+#   Copyright (C) 1999-2017 The R Core Team
+# Python translation, modified 2026. Copyright (C) 2026 Tomás Nunes.
 # Ported from R 4.3.3: src/appl/optim.c (nmmin, vmmin) and
 # src/library/stats/src/optim.c (optim()'s driver and fmingr's finite-difference
 # gradient), with optim()'s default control as optimx 2023-10.21 passes it.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Independent solvers for the outcome-only estimator (spec §6B), in their own
+# Independent solvers for the outcome-only estimator, in their own
 # renv project so that installing them cannot change the record library. The
 # outcome is demeaned by each unit's mean over the fit years, as in Python.
 #

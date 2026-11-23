@@ -1,4 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# kernlab 0.9-32, R code:
+#   Copyright (C) 2002 Alexandros Karatzoglou
+# R 4.3.3, src/modules/lapack/Lapack.c:
+#   Copyright (C) 2001--2023 The R Core Team.
+#   Copyright (C) 2003--2010 The R Foundation
+# Python translation, modified 2026. Copyright (C) 2026 Tomás Nunes.
 # Ported from kernlab 0.9-32: R/ipop.R (the smw == 0 branch), with the checks of
 # R 4.3.3's solve() (src/modules/lapack/Lapack.c, La_solve).
 """``kernlab::ipop``, the interior-point QP solver R ``Synth`` uses for W.

@@ -3,8 +3,9 @@
 The thesis's synthetic-control numbers come from R: `Synth` 1.1-8 with
 `optimx` "All". Python cannot practically replay that search bit for bit, so
 these scripts produce the numbers in R, under a pinned library, and store them
-as hex-float fixtures. The Python port is then checked against them (spec §2a,
-§6).
+as hex-float fixtures. The Python port is then checked against them (see
+[the methodology](../../docs/methodology.md#the-as-published-record-and-the-python-port)
+and [the replication notes](../../docs/replication-notes.md#1-the-published-specification-is-degenerate)).
 
 `thesis_as_published.R` is a **2026 reconstruction** of the specification
 reported in the thesis. No committed 2024 script contains it: the last 2024
@@ -34,11 +35,16 @@ root it writes only `tests/fixtures/`, `results/thesis-as-published/r/` and
 the two trace files `reproduction/r/sessioninfo.txt` and
 `reproduction/r/library_manifest.txt`.
 
+The log of a good run shows two expected optimizer failures inside optimx
+"All", in placebos 15 and 16: optimx's `try()` prints "computationally
+singular" (from `solve()`), and Rvmmin warns "Too many gradient evaluations".
+Neither means the record is broken.
+
 ## The record library
 
 The published numbers depend on the exact compiled packages, not only on
-their versions. The renv library here was hydrated from the binaries that
-produced the 2026 oracle (CRAN binaries for R 4.3.3, native arm64, reference
+their versions. The renv library here was hydrated from the binaries of an
+earlier 2026 R run (CRAN binaries for R 4.3.3, native arm64, reference
 BLAS/LAPACK) and never compiled from source:
 
 | Package | Version |
@@ -87,8 +93,10 @@ names, read with `read.csv`.
 `make r-robustness` runs `robustness_runs.R` in this same record library,
 with the same platform and library checks, because it calls `synth()`. It
 writes `tests/fixtures/robustness_levels.json` (ADH with the covariates in
-levels under the missing-data rules of spec §9, each rule and the invalid
-as-is run with both optimizers, full window and cross-validation) and
+levels under the missing-data rules A and B of
+[the methodology](../../docs/methodology.md#robustness-adh-with-covariates-in-levels),
+each rule and the invalid as-is run with both optimizers, full window and
+cross-validation) and
 `robustness_theory.json` (the 11 demeaned outcome lags as the only predictors,
 optimx "All"), then rewrites `SHA256SUMS`. The script's header describes each
 case; `analysis/05_robustness.py` verifies every run at R's V.
@@ -104,16 +112,20 @@ dependency scan. See `crosscheck/README.md`.
 
 - **Python** (`ubuntu-latest` and `macos-15`): `uv sync --frozen`, then
   `make all` (`check-results`, then the tests), the privacy check over the
-  tracked files and the git history, ruff, and `cffconvert --validate`.
+  tracked files and (except on pull requests) the git history, ruff, and
+  `cffconvert --validate`, with a 30-minute timeout.
 - **R record** (`macos-15`, informational): R 4.3.3, `renv::restore()` (the
   project library is cached, and saved right after the restore, so a failing
   comparison does not lose it), then
   `make r-record RECORD_OUT=$RUNNER_TEMP/record`. Every line of the
   `SHA256SUMS` it writes must appear unchanged in the committed
   `tests/fixtures/SHA256SUMS`, which also lists the robustness and cross-check
-  fixtures. The job uploads the lines that differ and the runner's
-  `library_manifest.txt`. It runs on changes under `reproduction/r/`, on
-  demand and monthly, with `continue-on-error` and a 45-minute timeout.
+  fixtures. The job uploads the lines that differ, the regenerated fixtures
+  and R record, and the runner's `library_manifest.txt`. It runs on changes
+  under `reproduction/r/`, on demand and monthly, with `continue-on-error` and
+  a 45-minute timeout. GitHub pauses the monthly run after 60 days without
+  repository activity; re-enable it from the Actions tab, or run the workflow
+  by hand (`workflow_dispatch`).
 
 Expect the R job to differ at first. On the runner, renv installs CRAN
 binaries or source builds of the pinned versions, which need not be the
@@ -133,11 +145,6 @@ appear in the committed manifest.
 
 **Known risks on another machine** (not fixed; the CI runs will show them):
 
-- `check-results` allows numeric columns to differ by rtol 1e-9 / atol 1e-12,
-  but compares display tables as text. A difference that rounds to zero can
-  print as `-0.0000` on one machine and `0.0000` on another
-  (`results/update/bridge_display.csv` has 459 `-0.0000` cells), and a value on
-  a 4-decimal rounding boundary can round either way.
 - Prop 99's R-default search (`test_rdefault_published_cases[prop99]`) is
   decided by Nelder-Mead only because BFGS from the regression start stops on a
   singular `solve()`: the reciprocal condition number is 1.88e-16, just under
@@ -191,7 +198,7 @@ published tables:
 - **Basque:** the CSV keeps 15 significant digits, so its inputs differ from
   Synth's built-in `basque` by a few 1e-15 relative. The default search is
   decided by BFGS on a nearly flat surface, so W moves by up to 8.3e-6 from a
-  run on the built-in data and V is not comparable (it moves by up to 0.085).
+  run on the built-in data and V is not comparable (it moves by about 0.085).
   W still rounds to Cataluna .8508, Madrid .1492.
 - **Prop 99:** `synth()` with its defaults gives Utah .343, Nevada .236,
   Montana .182, Colorado .175, Connecticut .062, not the weights ADH (2010)
@@ -205,8 +212,10 @@ each numeric column's R `type` and `values`. **`dataprep_<case>`**: `name`,
 `control`; under `runs["Nelder-Mead"]` and `runs["BFGS"]`: `value`, `par`,
 `fevals`, `gevals`, `convergence`.
 
-**`sensitivity`** (spec §2a): the thesis main fit with one change, each entry
-holding `loss_v`, `solution_w`, `solution_v` and `gap_2023`:
+**`sensitivity`** (the fragility table in
+[the replication notes](../../docs/replication-notes.md#1-the-published-specification-is-degenerate)):
+the thesis main fit with one change, each entry holding `loss_v`,
+`solution_w`, `solution_v` and `gap_2023`:
 
 - `decimal_roundtrip`: X0, X1, Z0 and Z1 written to decimal JSON with
   `jsonlite::write_json(digits = NA)` and read back (loss_v
@@ -216,8 +225,8 @@ holding `loss_v`, `solution_w`, `solution_v` and `gap_2023`:
 
 The optional `scaling_division` entry (each predictor row scaled as `X / sd`
 instead of synth.R's `X * (1/sd)`) is left out: the main run with that change
-does not reproduce the 2026 bake-off's figure, which came from a single
-`nlminb` run rather than synth()'s search, so that figure is not used.
+does not reproduce the figure an earlier 2026 run reported, which came from a
+single `nlminb` run rather than synth()'s search, so that figure is not used.
 
 `results/thesis-as-published/r/` holds the outcome fields of the thesis runs
 and `sensitivity.json`, in the same format, without the input matrices and

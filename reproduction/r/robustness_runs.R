@@ -6,8 +6,8 @@
 #                           averaged over the fit window, and the demeaned
 #                           outcome; synth() with Synth's default optimizer
 #                           ("default") and with optimx "All". The CSV stores
-#                           0.0 for some missing 2010 values (spec §2f). Set to
-#                           NA, MS and AI have no T-bill or broad money at all
+#                           0.0 for some missing 2010 values (docs/data.md). Set
+#                           to NA, MS and AI have no T-bill or broad money at all
 #                           and DO no T-bill, so dataprep cannot use them with
 #                           those covariates:
 #                             rule_A  all 9 covariates; MS, AI, DO dropped (12 donors)
@@ -26,7 +26,7 @@
 #                           that it handed to dataprep (cells_2010).
 #   robustness_theory.json  the 11 demeaned outcome lags (FIDR_PA_DM 2010, ...,
 #                           2020) as special predictors and no covariates,
-#                           optimx "All" (spec §6B theory illustration)
+#                           optimx "All" (the theory check, docs/methodology.md)
 #
 # Then rewrites tests/fixtures/SHA256SUMS (write_sha256sums, hexio.R).
 # Usage, from reproduction/r inside the renv project:

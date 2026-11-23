@@ -143,7 +143,7 @@ def test_donor_pool_table():
 
     table = donor_pool_table(Y, "BS", pools, PRE, POST)
 
-    # spec §2c: (donors, pre-MSPE, 2023 gap, rank, n)
+    # (donors, pre-MSPE, 2023 gap, rank, n), as in docs/replication-notes.md
     expect = {
         "all15": (15, 0.0079, -1.023, 2, 16),
         "noDCash": (7, 0.0089, -1.148, 1, 8),

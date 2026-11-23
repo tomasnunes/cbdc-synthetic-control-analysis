@@ -84,11 +84,9 @@ The variables, with the thesis's names:
   monthly series is the difference of its two rates in the months where both
   are reported.
 - **Inflation.** CPI inflation is the annual percentage change of the IMF CPI
-  5.0.0 `IX` index. It matches the thesis in 188 of 201 country-years,
-  2011-2023, in the comparison made when the series was chosen; `SRP_IX`, the
-  alternative, ends KNA in 2023. (In the committed snapshot Belize's index
-  starts in 2011, so its 2011 inflation is missing, and `bridge.csv` holds 200
-  such country-years, 188 of them equal.)
+  5.0.0 `IX` index. It equals the thesis in 188 of the 200 country-years where
+  both exist (`bridge.csv`); Belize 2011 and Barbados 2022 have no rebuilt
+  value. `SRP_IX`, the alternative, ends KNA in 2023.
 - **Broad money for Montserrat and Anguilla** is the annual percentage change of
   the `MFS_MA` broad-money level. Their 2010 growth, a `0.0` placeholder in the
   thesis CSV, is rebuilt from the 2009 and 2010 levels.
@@ -106,7 +104,8 @@ monthly observations to count and is not flagged. In the rebuilt deposit rate:
   three months (October to December); 2024 has 11 months (no December) and
   2025 two (January and February). Its annual rate is 1.50 in every year
   2011-2025, so the short years do not move its value, but they are flagged
-  all the same, and every gap table that uses them says so.
+  all the same, and the gap tables in `results/update` say so (the
+  thesis-data tables do not record monthly coverage).
 - Barbados' (`BB`) series ends in 2022; the thesis CSV's 2023 value is a
   January-February average with no annual counterpart.
 - The Dominican Republic's (`DO`) annual series ends in 2024 (its monthly data

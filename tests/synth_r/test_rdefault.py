@@ -108,9 +108,9 @@ def test_rdefault_published_cases(case, load_fixture, run_rdefault):
 
 
 def test_prop99_near_published_weights(load_fixture, run_rdefault):
-    # Ruling R13. R's default gives Utah .343, Nevada .236, Montana .182,
-    # Colorado .175 and Connecticut .062; test_rdefault_published_cases holds the
-    # port to those. ADH (2010) published .334/.234/.199/.164/.069 from their own
+    # R's default gives Utah .343, Nevada .236, Montana .182, Colorado .175 and
+    # Connecticut .062; test_rdefault_published_cases holds the port to those.
+    # ADH (2010) published .334/.234/.199/.164/.069 from their own
     # implementation (different optimiser and starts), so equality is not
     # expected, only the same five donors at nearby weights.
     published = {
@@ -128,7 +128,7 @@ def test_prop99_near_published_weights(load_fixture, run_rdefault):
 
 
 def test_basque_rdefault(load_fixture, run_rdefault):
-    # Ruling R20: BFGS decides Basque, so only what survives rounding is asserted.
+    # BFGS decides Basque, so only what survives rounding is asserted.
     r = run_rdefault("basque")
     w = weights(load_fixture("basque"), r)
 
@@ -148,7 +148,7 @@ def test_basque_rdefault(load_fixture, run_rdefault):
     reason="BFGS path follows rounding noise (regression start cond ~1.6e12)",
 )
 def test_basque_rdefault_matches_r(load_fixture, run_rdefault):
-    # Divergence sentinel (spec §6A): 5.2e-5 on Accelerate, where R's own start
+    # Divergence sentinel: 5.2e-5 on Accelerate, where R's own start
     # gives 4.6e-5 and a 1e-12 nudge to it anything from 1.4e-7 to 3.6e-3.
     run = load_fixture("basque")["runs"]["default"]
     r = run_rdefault("basque")

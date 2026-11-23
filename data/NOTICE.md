@@ -3,7 +3,8 @@
 Nothing under `data/` is covered by the code licence (GPL-2.0-only, `LICENSE`)
 or by the documentation licence (CC BY 4.0). Each dataset keeps its own terms,
 set out below. The recorded API responses in `tests/data/responses/` are IMF
-and World Bank data under the same terms as `data/raw/`.
+and World Bank data under the same terms as `data/raw/`. The fixtures under
+`tests/fixtures/` that embed these datasets keep the same terms.
 
 | Path | Source | Terms |
 |---|---|---|
@@ -27,8 +28,8 @@ for derivative works, provided that:
 
 - the IMF is credited as the source;
 - any material transformation is stated explicitly, together with the source;
-- commercial reuse has the IMF's prior permission (see the terms page for how
-  to ask).
+- commercial reuse has the IMF's prior permission, requested by e-mail to
+  copyright [at] imf.org.
 
 The IMF provides the data "as is" and does not endorse this repository.
 

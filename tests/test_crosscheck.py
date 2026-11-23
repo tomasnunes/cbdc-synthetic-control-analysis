@@ -18,7 +18,8 @@ THESIS = pd.read_csv(paths.THESIS_CSV)
 Y = outcomes(THESIS)  # Y_raw
 DONORS = [c for c in THESIS["country"].unique() if c != TREATED]
 CANONICAL = {"basque": "basque", "prop99": "prop99", "germany": "germany_main"}
-# R26: the spec's eps = 1e-12 mean diag D bias and quadprog on cond ~1e12 reach 4.3e-10.
+# The ridge eps = 1e-12 * mean(diag(D)) biases quadprog's solution, and D's
+# condition number of about 1e12 amplifies it: differences reach 4.3e-10.
 QUADPROG_TOL = 1e-9
 
 

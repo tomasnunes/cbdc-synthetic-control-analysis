@@ -129,8 +129,10 @@ def test_live_demeaned_reproduces_lead_weights(panel):
     donors = [unit for unit in Y.columns if unit != "BS"]
     # Weights use 2010-2020 only; the post years stop where BB's data ends (2022).
     fit = fit_outcome_only(Y, "BS", donors, range(2010, 2021), range(2021, 2023))
-    task8 = pd.read_csv(paths.REPO / "results" / "thesis-corrected" / "weights.csv")
-    expected = task8.set_index("unit")["weight"]
+    corrected_weights = pd.read_csv(
+        paths.REPO / "results" / "thesis-corrected" / "weights.csv"
+    )
+    expected = corrected_weights.set_index("unit")["weight"]
     assert set(donors) == set(expected.index)
     pd.testing.assert_series_equal(
         fit.w.round(4), expected.loc[donors].round(4), check_names=False

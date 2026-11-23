@@ -1,4 +1,14 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# R 4.3.3, src/main/util.c and src/main/summary.c:
+#   Copyright (C) 1997--2023 The R Core Team
+#   Copyright (C) 1995, 1996 Robert Gentleman and Ross Ihaka
+# R 4.3.3, src/library/utils/src/io.c:
+#   Copyright (C) 1998-2022 The R Core Team.
+#   Copyright (C) 1995,1996 Robert Gentleman and Ross Ihaka
+# R 4.3.3, src/library/stats/src/cov.c:
+#   Copyright (C) 1995-2018 The R Core Team
+#   Copyright (C) 2003 The R Foundation
+# Python translation, modified 2026. Copyright (C) 2026 Tomás Nunes.
 # Ported from R 4.3.3: src/main/util.c (R_strtod5), src/library/utils/src/io.c
 # (typeconvert, as read.csv calls it), src/main/summary.c (rsum and real_mean)
 # and src/library/stats/src/cov.c (cov_complete1 and its MEAN macro, for var).

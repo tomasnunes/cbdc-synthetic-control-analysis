@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
+# Synth 1.1-8:
+#   Copyright (C) Jens Hainmueller and Alexis Diamond
+# optimx 2023-10.21:
+#   Copyright (C) John C. Nash and Ravi Varadhan
+# Python translation, modified 2026. Copyright (C) 2026 Tomás Nunes.
 # Ported from Synth 1.1-8: R/synth.R (the custom.v path, the default V search,
 # and the W, loss.w and loss.v that follow), R/fn.V.R and collect.optimx(); and
 # from optimx 2023-10.21: optimx.run() (the value of a method that fails).

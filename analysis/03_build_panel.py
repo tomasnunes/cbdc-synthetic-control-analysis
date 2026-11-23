@@ -2,7 +2,7 @@
 """Analysis 03: the thesis panel rebuilt from the committed raw snapshot.
 
 Builds the tidy annual panel 2010-2025 from ``data/raw/<CURRENT>/`` with the
-thesis formulas (spec §7, update details) and writes it to ``paths.PANEL``.
+thesis formulas (``docs/data.md``) and writes it to ``paths.PANEL``.
 The bridge check against the frozen thesis CSV, variable by variable, goes to
 ``<results>/update/bridge.csv``.
 """

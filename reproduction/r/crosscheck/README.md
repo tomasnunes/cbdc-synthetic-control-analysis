@@ -1,9 +1,10 @@
 # Cross-check project: independent solvers for the outcome-only estimator
 
-The lead estimator (outcome-only demeaned synthetic control, spec §2b) is
-solved in Python by an exact simplex least-squares solver. This renv project
+The lead estimator (outcome-only demeaned synthetic control, defined in
+[the methodology](../../../docs/methodology.md#the-lead-estimator-outcome-only-demeaned-synthetic-control))
+is solved in Python by an exact simplex least-squares solver. This renv project
 solves the same problems with independent R implementations, and
-`tests/test_crosscheck.py` compares them with the Python fits (spec §6B).
+`tests/test_crosscheck.py` compares them with the Python fits.
 
 It is a separate renv project on purpose. `optimx` "All" runs every optional
 method whose package is installed, so packages added to the record library
@@ -39,8 +40,8 @@ fit and post years. augsynth solves with OSQP at `eps = 1e-8`, so it is
 compared at `|ΔW| ≤ 1e-5`; with `fixedeff = TRUE` it demeans by the pre-period
 mean, the same estimator.
 
-`scpi` is not used: augsynth installed cleanly, and spec §9 requires one
-independent implementation besides quadprog.
+`scpi` is not used: augsynth installed cleanly, and one independent
+implementation besides quadprog is enough for this check.
 
 ## The library
 

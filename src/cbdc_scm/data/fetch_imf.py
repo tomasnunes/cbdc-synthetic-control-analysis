@@ -50,8 +50,10 @@ IMF_SERIES: dict[str, ImfSeries] = {
         countries=COUNTRIES,
     ),
     # Headline index (INDEX_TYPE.COICOP_1999.TYPE_OF_TRANSFORMATION); inflation
-    # is its annual percentage change. Its changes match the thesis inflation
-    # in 188 of 201 country-years over 2011-2023 (SRP_IX ends KNA in 2023).
+    # is its annual percentage change. It equals the thesis inflation in 188 of
+    # the 200 country-years where both exist (results/update/bridge.csv);
+    # Belize 2011 and Barbados 2022 have no rebuilt value. SRP_IX ends KNA in
+    # 2023.
     "CPI": ImfSeries(
         version="5.0.0",
         indicators=["CPI._T.IX"],

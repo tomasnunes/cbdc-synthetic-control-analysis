@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Analysis 02: the corrected thesis estimate on the frozen thesis data.
 
-The outcome-only demeaned synthetic control (spec §2b): the Bahamas' deposit
-rate, demeaned by each unit's 2010-2020 mean, fitted on the 15 thesis donors
-over 2010-2020, with gaps for 2021-2023. Inference (spec §6C): placebos in
+The outcome-only demeaned synthetic control (``docs/methodology.md``): the
+Bahamas' deposit rate, demeaned by each unit's 2010-2020 mean, fitted on the 15
+thesis donors over 2010-2020, with gaps for 2021-2023. Inference: placebos in
 space, leave-one-out, in-time placebos with a fake treatment in 2016 and in
 2017, a 2014-2020 window demeaned over its own years, the donor-pool table
-(spec §2c), and the solver certificates of the main, window, leave-one-out
-and placebo fits.
+(``docs/replication-notes.md``, section 3), and the solver certificates of the
+main, window, leave-one-out and placebo fits.
 
 Writes to ``<results>/thesis-corrected/``.
 """
@@ -52,7 +52,7 @@ POOLS = {  # name: description
 
 
 def donor_pools(donors: list[str]) -> dict[str, list[str]]:
-    """The five donor pools of spec §2c, keyed as ``POOLS``."""
+    """The five donor pools of the donor-pool table, keyed as ``POOLS``."""
     no_dcash = [d for d in donors if d not in ECCU]
     return {
         "all15": donors,

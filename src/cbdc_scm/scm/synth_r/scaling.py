@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: GPL-2.0-only
-# Ported from Synth 1.1.8: R/synth.R (the zero-variance check and the predictor
+# Synth 1.1-8:
+#   Copyright (C) Jens Hainmueller and Alexis Diamond
+# Python translation, modified 2026. Copyright (C) 2026 Tomás Nunes.
+# Ported from Synth 1.1-8: R/synth.R (the zero-variance check and the predictor
 # scaling at the top of synth()).
 """``synth()``'s predictor scaling.
 

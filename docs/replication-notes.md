@@ -21,10 +21,10 @@ absolute value among the nine predictors is 8.4e-15
 
 **Synth rescales the residue.** Synth divides each predictor row by its
 standard deviation across units. That turns the residue into numbers of order
-one (between 2.16 and 2.97 in absolute value after scaling), and the nested
-search over the predictor weights V then fits them as if they were data. The
-published V and W are set by floating-point rounding, not by the economics of
-the predictors.
+one, whose largest values per predictor lie between 2.16 and 2.97 after
+scaling, and the nested search over the predictor weights V then fits them as
+if they were data. The published V and W are set by floating-point rounding,
+not by the economics of the predictors.
 
 **Small changes move the result.** The table below runs the published
 specification with one change at a time
@@ -32,6 +32,8 @@ specification with one change at a time
 are in [`results/thesis-as-published/r/`](../results/thesis-as-published/r/)):
 
 <!-- fragility -->
+*As published (2024): numerically degenerate specification*
+
 | Variant | What changes | Pre-period MSPE (loss V) | 2023 gap (pp) |
 |---|---|---|---|
 | `published` | none: the published fit, `optimx "All"` | 0.0107 | −1.0822 |
@@ -93,15 +95,16 @@ invalid run that keeps the placeholders as data is left out of the range).
 time-varying shock after 2020 affects the Bahamas differently from its
 synthetic. The main threat is the 2022-23 rate cycle. The Bahamas pegs 1:1 to
 the US dollar and its deposit rate stayed flat amid excess liquidity, while
-58% of the synthetic's weight sits on donors with their own monetary policy
+58% of the synthetic's weight sits on donors without a hard US-dollar peg
 (Jamaica, Trinidad and Tobago, the Dominican Republic, Fiji, Mauritius),
 several of which tightened.
 
 **Demeaning over the full sample is invalid.** Demeaning by each country's
 2010-2023 mean, instead of its 2010-2020 mean, lets the post-treatment years
 set the level the fit is matched on. On the thesis data it shrinks the 2023
-gap by 43%, from −1.0235 to about −0.59 (computed for this note). It is shown
-here only as a warning and appears in no results table.
+gap by 43%, from −1.0235 to about −0.59 (computed in `tests/test_docs.py`,
+`test_full_sample_demeaning_figure`). It is shown here only as a warning and
+appears in no results table.
 
 ## 3. The donor pool and its sensitivity
 
@@ -133,21 +136,26 @@ Source: [`donor_pools.csv`](../results/thesis-corrected/donor_pools.csv).
 
 **Reading.** The −1 pp gap depends on donors that ran their own CBDCs or set
 their own monetary policy. Without them it shrinks or vanishes, and it cannot
-be told apart from the placebos. Without the DCash donors alone the gap grows,
-but with 8 units the floor is 0.125, so the test cannot say more. This is
-consistent with the thesis's conclusion that the Sand Dollar had no clear
-effect, and it undercuts any reading of the gap as a Sand Dollar effect. The
-headline keeps the thesis pool, with this table beside it.
+be told apart from the placebos. The change comes from Jamaica: the fit
+without all nine digital-currency donors is exactly the fit without Jamaica
+alone (gap −0.4384 pp), while dropping only the eight DCash donors gives
+−1.1483 pp (rank 1 of 8, at the floor 0.125, so with 8 units the test cannot
+say more). This is consistent with the thesis's conclusion that the Sand
+Dollar had no clear effect, and it undercuts any reading of the gap as a Sand
+Dollar effect. The headline keeps the thesis pool, with this table beside it.
 
 ## 4. What survives from the thesis's claims
 
 Survives:
 
-- the sign and size of the gap (−1.0822 published, −1.0235 corrected);
+- the sign and size of the gap (−1.0822 published, −1.0235 corrected), on the
+  thesis pool;
 - leave-one-out: all 7 corrected gaps are negative, against 2 of 7 positive in
   the published fit;
 - the conclusion of "absence of a significant impact" (thesis p. 25): p = 0.125
-  with all donors (N = 16, floor 0.0625), and higher with the clean pools.
+  with all donors (N = 16, floor 0.0625) and without the DCash donors (N = 8,
+  at its floor 0.125); 0.571 without the DCash and JAM-DEX donors (N = 7,
+  floor 0.143).
 
 Does not survive:
 
