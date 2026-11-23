@@ -24,13 +24,13 @@ import pandas as pd
 
 from cbdc_scm import offline, paths, plots, specs
 from cbdc_scm.scm import hexio
-from cbdc_scm.scm.inference import rank_placebos
+from cbdc_scm.scm.inference import placebo_ranking, rank_placebos
 from cbdc_scm.scm.synth_r.dataprep import DataPrep
 from cbdc_scm.scm.synth_r.degeneracy import degenerate_predictors
 from cbdc_scm.scm.synth_r.rnum import r_var, read_csv_like_r
 from cbdc_scm.scm.synth_r.scaling import scale_predictors
 from cbdc_scm.scm.synth_r.synth import synth
-from cbdc_scm.tables import placebo_ranking, write_table
+from cbdc_scm.tables import write_table
 from cbdc_scm.thesis import CBDC_DONORS, FIT_YEARS, POST_YEARS
 
 LABEL = "As published (2024): numerically degenerate specification"

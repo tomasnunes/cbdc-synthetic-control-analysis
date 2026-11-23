@@ -134,8 +134,8 @@ above. The thesis itself tried a pool of fixed-exchange-rate donors only
 
 Source: [`donor_pools.csv`](../results/thesis-corrected/donor_pools.csv).
 
-**Reading.** The −1 pp gap depends on donors that ran their own CBDCs or set
-their own monetary policy. Without them it shrinks or vanishes, and it cannot
+**Reading.** The −1 pp gap depends on donors that ran their own CBDCs or lack
+a hard US-dollar peg. Without them it shrinks or vanishes, and it cannot
 be told apart from the placebos. The change comes from Jamaica: the fit
 without all nine digital-currency donors is exactly the fit without Jamaica
 alone (gap −0.4384 pp), while dropping only the eight DCash donors gives

@@ -116,6 +116,6 @@ The thesis's central reading, that the Sand Dollar did not push Bahamian
 deposit rates up, holds. Its estimate of a fall relative to the synthetic
 control does not hold up as a Sand Dollar effect: the published fit is
 numerically degenerate, and the corrected gap depends on donors that ran their
-own CBDCs or set their own monetary policy. The details are in
+own CBDCs or lack a hard US-dollar peg. The details are in
 [the replication notes](replication-notes.md), and the update to 2024 is in the
 [README](../README.md#what-happened-next-2024).

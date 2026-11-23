@@ -4,7 +4,7 @@
 deposits? There is no reliable evidence that it did.** Since 2023 the Bahamian
 deposit rate has sat about 1 percentage point below its synthetic control, but
 that gap rests on comparison countries that launched their own digital
-currencies or set their own monetary policy, and placebo tests cannot tell it
+currencies or lack a hard US-dollar peg, and placebo tests cannot tell it
 apart from chance.
 
 [![CI](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml)
@@ -71,7 +71,7 @@ can give. Two caveats decide how to read the gap:
   thesis rejected it (footnote 26).
 
 So the gap is not robust to removing donors that launched their own digital
-currencies or set independent monetary policy, and there is no reliable
+currencies or lack a hard US-dollar peg, and there is no reliable
 evidence that the Sand Dollar moved deposit rates. This is in line with the
 thesis's defence, which concluded: "In the short-term there is no significant
 indication that the Sand Dollar had any noticeable impact on bank deposits in

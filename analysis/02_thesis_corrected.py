@@ -25,9 +25,10 @@ from cbdc_scm.scm.inference import (
     leave_one_out,
     oo_estimator,
     placebo_in_space,
+    placebo_ranking,
 )
 from cbdc_scm.scm.outcome_only import OutcomeOnlyResult, demean, fit_outcome_only
-from cbdc_scm.tables import placebo_ranking, write_table
+from cbdc_scm.tables import write_table
 from cbdc_scm.thesis import (
     CBDC_DONORS,
     ECCU,

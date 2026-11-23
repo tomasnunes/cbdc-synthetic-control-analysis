@@ -100,8 +100,7 @@ def test_missing_r_v_names_the_unit():
 
 
 def test_outcome_only_placebo_rank():
-    pre, post = range(2010, 2021), range(2021, 2024)
-    t = placebo_in_space(oo_estimator(Y, pre, post), units16, "BS", pre, post)
+    t = placebo_in_space(oo_estimator(Y, PRE, POST), units16, "BS", PRE, POST)
     assert (t.rank, t.n) == (2, 16) and t.p == pytest.approx(0.125)
     assert t.p_floor == pytest.approx(1 / 16)
     assert t.ratios.idxmax() == "VC"

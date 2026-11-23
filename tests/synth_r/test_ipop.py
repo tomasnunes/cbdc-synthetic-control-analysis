@@ -9,7 +9,7 @@ import pytest
 from cbdc_scm import paths
 from cbdc_scm.scm import hexio
 from cbdc_scm.scm.simplex import simplex_lsq
-from cbdc_scm.scm.synth_r.ipop import ipop, ipop_synth
+from cbdc_scm.scm.synth_r.ipop import _dgemv, ipop, ipop_synth
 
 
 def synth_arguments(J: int) -> dict:
@@ -73,3 +73,11 @@ def test_nan_duality_gap_raises():
         ipop(c, np.eye(J), **synth_arguments(J))
     with pytest.raises(FloatingPointError, match="NaN"):
         ipop_synth(c, np.eye(J))
+
+
+def test_dgemv_adds_left_to_right():
+    # Reference BLAS dgemv adds the columns in order, so each 1e-16 is lost
+    # against the 1.0 already in y; numpy's pairwise np.sum keeps them
+    # (1.0000000000000007). ipop's fixed-V results depend on this order.
+    x = np.array([1.0] + [1e-16] * 8)
+    assert _dgemv(np.ones((1, 9)), x)[0] == 1.0

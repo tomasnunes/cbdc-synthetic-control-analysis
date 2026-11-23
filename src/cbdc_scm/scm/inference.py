@@ -38,6 +38,7 @@ __all__ = [
     "leave_one_out",
     "oo_estimator",
     "placebo_in_space",
+    "placebo_ranking",
     "rank_placebos",
     "synth_r_estimator",
 ]
@@ -138,11 +139,17 @@ def _interpolates(pre_mspe):
     return np.sqrt(pre_mspe) <= INTERPOLATION_RMSPE
 
 
+def _rank(ratios: pd.Series, ratio: float) -> int:
+    """The rank of ``ratio`` among ``ratios``: 1 is the largest, and ties
+    take the lower place (the count of ratios at least as large)."""
+    return int((ratios >= ratio).sum())
+
+
 def _table(pre_mspe: pd.Series, post_mspe: pd.Series, treated, excluding_poor_fit=None):
     interpolating = _interpolates(pre_mspe)
     fitted = pre_mspe[~interpolating]
     ratios = np.sqrt(post_mspe[fitted.index] / fitted)
-    rank = int((ratios >= ratios[treated]).sum())
+    rank = _rank(ratios, ratios[treated])
     n = len(ratios)
     excluded = list(pre_mspe.index[interpolating])
     return PlaceboTable(
@@ -188,6 +195,25 @@ def placebo_in_space(
     fits = {u: estimator(u, [v for v in units if v != u]) for u in units}
     gaps = {u: fit.gap for u, fit in fits.items()}
     return replace(rank_placebos(gaps, treated, pre_years, post_years), fits=fits)
+
+
+def placebo_ranking(placebo: PlaceboTable) -> pd.DataFrame:
+    """By ranked unit: pre-MSPE, post/pre RMSPE ratio and the ratio's rank (1
+    is the largest), with n, p = rank / n (the p if that unit were the treated
+    one) and the floor 1 / n; indexed by unit, in rank order."""
+    ratios = placebo.ratios
+    rank = ratios.map(lambda ratio: _rank(ratios, ratio))
+    table = pd.DataFrame(
+        {
+            "pre_mspe": placebo.pre_mspe[ratios.index],
+            "ratio": ratios,
+            "rank": rank,
+            "n": placebo.n,
+            "p": rank / placebo.n,
+            "p_floor": placebo.p_floor,
+        }
+    )
+    return table.rename_axis("unit").sort_values("rank")
 
 
 def leave_one_out(estimator, treated, donors, weights, threshold=1e-3) -> dict:

@@ -50,7 +50,10 @@ def test_snapshot_matches_manifest():
     snapshot = current_snapshot()
     manifest = json.loads((snapshot / "manifest.json").read_text())
     on_disk = {
-        p.relative_to(snapshot).as_posix() for p in snapshot.rglob("*") if p.is_file()
+        p.relative_to(snapshot).as_posix()
+        for p in snapshot.rglob("*")
+        if p.is_file()
+        and not any(part.startswith(".") for part in p.relative_to(snapshot).parts)
     }
     assert on_disk - {"manifest.json"} == {e["path"] for e in manifest["files"]}
     for entry in manifest["files"]:

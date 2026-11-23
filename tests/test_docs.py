@@ -318,6 +318,8 @@ def test_no_internal_references():
     """Tracked files point only to public documents: no section or decision
     numbers from unpublished working notes, and no names of earlier private
     runs."""
+    if not (REPO / ".git").exists():
+        pytest.skip("needs a git checkout")
     found = []
     for rel, content in tracked_text_files():
         for lineno, line in enumerate(content.splitlines(), start=1):

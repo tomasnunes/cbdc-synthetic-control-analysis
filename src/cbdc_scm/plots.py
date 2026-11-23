@@ -264,7 +264,7 @@ def loo(
     fig, axes = _figure(
         7.5,
         1.9 * rows,
-        "Leave-one-out: the gap without each donor that carries weight",
+        "Leave-one-out: the gap without each donor with non-negligible weight",
         label,
         nrows=rows,
         ncols=cols,

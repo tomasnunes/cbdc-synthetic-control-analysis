@@ -109,7 +109,7 @@ def test_rdefault_published_cases(case, load_fixture, run_rdefault):
 
 def test_prop99_near_published_weights(load_fixture, run_rdefault):
     # R's default gives Utah .343, Nevada .236, Montana .182, Colorado .175 and
-    # Connecticut .062; test_rdefault_published_cases holds the port to those.
+    # Connecticut .062; test_rdefault_nelder_mead_runs holds the port to those.
     # ADH (2010) published .334/.234/.199/.164/.069 from their own
     # implementation (different optimiser and starts), so equality is not
     # expected, only the same five donors at nearby weights.

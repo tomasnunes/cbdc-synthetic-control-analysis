@@ -24,7 +24,7 @@ donors15 = [c for c in Y.columns if c != "BS"]
 
 
 def test_thesis_lead_estimate():
-    r = fit_outcome_only(Y, "BS", donors15, range(2010, 2021), range(2021, 2024))
+    r = fit_outcome_only(Y, "BS", donors15, FIT_YEARS, POST_YEARS)
     assert r.pre_mspe == pytest.approx(0.0078646514, rel=1e-8)
     expect = {
         "KN": 0.2679,
