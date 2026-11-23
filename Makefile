@@ -10,10 +10,15 @@ RECORD_OUT ?= $(CURDIR)
 R_PROJECT := reproduction/r
 RSCRIPT := cd $(R_PROJECT) && TZ=UTC LC_ALL=C Rscript
 
-.PHONY: test r-record
+.PHONY: test reproduce r-record
 
 test:
 	uv run pytest
+
+# The analyses, from committed data, into CBDC_RESULTS_DIR if set, else results/.
+reproduce:
+	uv run python analysis/01_thesis_as_published.py
+	uv run python analysis/02_thesis_corrected.py
 
 # The as-published thesis record and the canonical fixtures. Only on Darwin
 # arm64 (CBDC_FAKE_UNAME overrides `uname -sm`, for the guard test) and only

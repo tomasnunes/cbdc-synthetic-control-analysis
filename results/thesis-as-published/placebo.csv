@@ -1,0 +1,17 @@
+unit,pre_mspe,ratio,rank,n,p,p_floor,label
+BS,0.010695645768761945,6.620389575722861,1,16,0.0625,0.0625,As published (2024): numerically degenerate specification
+VC,0.00569077134091143,5.380776677960447,2,16,0.125,0.0625,As published (2024): numerically degenerate specification
+LC,0.003424851132589442,4.195130554873755,3,16,0.1875,0.0625,As published (2024): numerically degenerate specification
+JM,0.24307455122711258,4.031896144631079,4,16,0.25,0.0625,As published (2024): numerically degenerate specification
+AG,0.004092411538509143,3.7109228933009892,5,16,0.3125,0.0625,As published (2024): numerically degenerate specification
+DO,0.6943021579984711,3.4801616920231795,6,16,0.375,0.0625,As published (2024): numerically degenerate specification
+MS,0.0171919934962417,3.2132615247072978,7,16,0.4375,0.0625,As published (2024): numerically degenerate specification
+GD,0.013388057295644329,2.7894140906421696,8,16,0.5,0.0625,As published (2024): numerically degenerate specification
+MU,1.115791976046956,2.5008202251703766,9,16,0.5625,0.0625,As published (2024): numerically degenerate specification
+DM,0.005510399440795019,1.890384611873829,10,16,0.625,0.0625,As published (2024): numerically degenerate specification
+TT,0.21342347909501613,1.8832811016437385,11,16,0.6875,0.0625,As published (2024): numerically degenerate specification
+BB,0.09874871809663652,1.6071416004195427,12,16,0.75,0.0625,As published (2024): numerically degenerate specification
+KN,0.039147218557007826,1.6040121422840172,13,16,0.8125,0.0625,As published (2024): numerically degenerate specification
+AI,0.030258542916471974,1.195688928329017,14,16,0.875,0.0625,As published (2024): numerically degenerate specification
+FJ,1.5750291075373892,0.8081624446196637,15,16,0.9375,0.0625,As published (2024): numerically degenerate specification
+BZ,1.1396758349531604,0.27928668229335807,16,16,1.0,0.0625,As published (2024): numerically degenerate specification

@@ -1,0 +1,6 @@
+variant,description,loss_v,gap_2023,label
+published,"Published fit: optimx ""All""",0.0107,-1.0822,As published (2024): numerically degenerate specification
+decimal_roundtrip,"Same R code, inputs round-tripped through decimal JSON (changes of about 1e-15)",0.0179,-0.8913,As published (2024): numerically degenerate specification
+better_v,synth(custom.v = V*): a lower loss than the published optimum,0.0097,-1.0246,As published (2024): numerically degenerate specification
+default_optim,"Synth's default optimizer (Nelder-Mead, BFGS)",0.0248,-0.0425,As published (2024): numerically degenerate specification
+window_2014,"Fit window 2014-2020, optimx ""All""",0.0112,-1.2182,As published (2024): numerically degenerate specification

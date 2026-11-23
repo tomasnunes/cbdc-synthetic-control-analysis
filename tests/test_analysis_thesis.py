@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Analyses 01 (the thesis as published) and 02 (the corrected estimate):
+their tables, headline numbers and byte-stable figures."""
+
+from __future__ import annotations
+
+import importlib.util
+import socket
+
+import pandas as pd
+import pytest
+
+from cbdc_scm import paths
+
+LABEL = "As published (2024): numerically degenerate specification"
+AS_PUBLISHED_TABLES = [
+    "weights",
+    "v_weights",
+    "gaps",
+    "loo",
+    "placebo",
+    "verification",
+    "degeneracy",
+    "fragility",
+]
+CORRECTED_TABLES = [
+    "weights",
+    "gaps",
+    "placebo",
+    "loo",
+    "in_time",
+    "window_2014",
+    "donor_pools",
+    "certificates",
+]
+FIGURES = ["path_and_gap", "placebos", "loo", "donor_pools"]
+
+
+def run_script(name: str, results_dir) -> None:
+    """Load ``analysis/<name>.py`` by path and call its ``main(results_dir)``."""
+    path = paths.REPO / "analysis" / f"{name}.py"
+    spec = importlib.util.spec_from_file_location(f"analysis_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.main(results_dir=results_dir)
+
+
+def run_offline(names: list[str], results_dir) -> None:
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setenv("CBDC_OFFLINE", "1")
+        mp.setattr(socket, "socket", socket.socket)  # undo offline.enforce() after
+        for name in names:
+            run_script(name, results_dir)
+
+
+@pytest.fixture(scope="module")
+def results(tmp_path_factory):
+    root = tmp_path_factory.mktemp("results")
+    run_offline(["01_thesis_as_published", "02_thesis_corrected"], root)
+    return root
+
+
+def read(results, run: str, table: str) -> pd.DataFrame:
+    return pd.read_csv(results / run / f"{table}.csv")
+
+
+def test_thesis_scripts_run_offline(results):
+    for run, tables in [
+        ("thesis-as-published", AS_PUBLISHED_TABLES),
+        ("thesis-corrected", CORRECTED_TABLES),
+    ]:
+        expected = {f"{t}.csv" for t in tables} | {f"{t}_display.csv" for t in tables}
+        expected |= {f"{f}.{ext}" for f in FIGURES for ext in ("png", "svg")}
+        written = {p.name for p in (results / run).iterdir()}
+        assert expected <= written, sorted(expected - written)
+
+
+def test_as_published_labelled(results):
+    directory = results / "thesis-as-published"
+    tables = sorted(directory.glob("*.csv"))
+    assert len(tables) == 2 * len(AS_PUBLISHED_TABLES)
+    for path in tables:
+        table = pd.read_csv(path)
+        assert (table["label"] == LABEL).all(), path.name
+    for name in FIGURES:
+        assert LABEL in (directory / f"{name}.svg").read_text(), name
+
+
+def test_corrected_headline_numbers(results):
+    gaps = read(results, "thesis-corrected", "gaps").set_index("year")
+    assert gaps.loc[2023, "gap"] == pytest.approx(-1.0235, abs=5e-4)
+
+    bahamas = read(results, "thesis-corrected", "placebo").set_index("unit").loc["BS"]
+    assert (bahamas["rank"], bahamas["n"]) == (2, 16)
+    assert bahamas["p"] == pytest.approx(0.125)
+    assert bahamas["p_floor"] == pytest.approx(0.0625)
+
+
+def test_window_2014_redemeaned(results):
+    window = read(results, "thesis-corrected", "window_2014")
+    assert len(window) == 1
+    row = window.iloc[0]
+    assert row["pre_mspe"] == pytest.approx(0.0063372, abs=1e-6)
+    gaps = [row[f"gap_{year}"] for year in (2021, 2022, 2023)]
+    assert gaps == pytest.approx([0.525, -0.770, -1.671], abs=1e-3)
+
+
+def test_verification_all_pass(results):
+    verification = read(results, "thesis-as-published", "verification")
+    # main, default optimizer, 7 leave-one-out, 15 placebos, 2014 window
+    assert len(verification) == 25
+    assert (verification["max_dw"] <= 1e-12).all()
+
+
+def test_fragility_table(results):
+    fragility = read(results, "thesis-as-published", "fragility").set_index("variant")
+    expect = {  # variant: (loss_v, 2023 gap)
+        "published": (0.0106956, -1.082),
+        "decimal_roundtrip": (0.0178960, None),
+        "better_v": (0.0097074, -1.025),
+        "default_optim": (0.0247722, -0.043),
+        "window_2014": (0.0111874, -1.218),
+    }
+    assert list(fragility.index) == list(expect)
+    for variant, (loss_v, gap_2023) in expect.items():
+        # The pins are R's loss_v rounded to 7 decimal places.
+        assert fragility.loc[variant, "loss_v"] == pytest.approx(loss_v, abs=5e-8)
+        if gap_2023 is not None:
+            assert fragility.loc[variant, "gap_2023"] == pytest.approx(
+                gap_2023, abs=1e-3
+            )
+
+
+def test_figures_byte_stable(results, tmp_path):
+    run_offline(["02_thesis_corrected"], tmp_path)
+
+    first, second = results / "thesis-corrected", tmp_path / "thesis-corrected"
+    figures = sorted(p.name for p in first.iterdir() if p.suffix in {".png", ".svg"})
+    assert len(figures) == 2 * len(FIGURES)
+    for name in figures:
+        assert (first / name).read_bytes() == (second / name).read_bytes(), name

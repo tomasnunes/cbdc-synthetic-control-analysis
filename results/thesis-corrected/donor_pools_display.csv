@@ -1,0 +1,6 @@
+pool,description,donors,pre_mspe,gap_end,rank,n,p,p_floor
+all15,Thesis pool (all 15 donors),15,0.0079,-1.0235,2,16,0.1250,0.0625
+noDCash,Without DCash (ECCU) donors,7,0.0089,-1.1483,1,8,0.1250,0.1250
+noDCash_noJAMDEX,Without DCash and JAM-DEX donors,6,0.0173,-0.4384,4,7,0.5714,0.1429
+pegOnly,"USD-peg donors only (BB, BZ, ECCU)",10,0.0491,0.1229,10,11,0.9091,0.0909
+pegTT,USD-peg donors and TT,11,0.0302,-0.2287,8,12,0.6667,0.0833

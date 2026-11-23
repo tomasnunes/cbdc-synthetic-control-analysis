@@ -1,0 +1,26 @@
+case,run,max_dw,d_loss_v,max_dgap,label
+thesis_main,All,3.3306690738754696e-15,0.0,1.1324274851176597e-14,As published (2024): numerically degenerate specification
+thesis_default_optim,default,1.5265566588595902e-16,1.734723475976807e-17,4.440892098500626e-16,As published (2024): numerically degenerate specification
+thesis_loo_4,All,1.4432899320127035e-15,5.204170427930421e-18,3.6637359812630166e-15,As published (2024): numerically degenerate specification
+thesis_loo_5,All,1.9984014443252818e-15,1.0408340855860843e-17,3.552713678800501e-15,As published (2024): numerically degenerate specification
+thesis_loo_7,All,2.220446049250313e-16,3.469446951953614e-18,8.881784197001252e-16,As published (2024): numerically degenerate specification
+thesis_loo_8,All,5.259681579161679e-15,3.469446951953614e-18,1.887379141862766e-14,As published (2024): numerically degenerate specification
+thesis_loo_13,All,4.440892098500626e-16,1.3877787807814457e-17,4.440892098500626e-16,As published (2024): numerically degenerate specification
+thesis_loo_14,All,1.1102230246251565e-16,2.7755575615628914e-17,5.551115123125783e-16,As published (2024): numerically degenerate specification
+thesis_loo_16,All,1.970645868709653e-15,3.469446951953614e-18,2.3314683517128287e-15,As published (2024): numerically degenerate specification
+thesis_placebo_2,All,1.3322676295501878e-15,2.6020852139652106e-18,3.774758283725532e-15,As published (2024): numerically degenerate specification
+thesis_placebo_3,All,8.673617379884035e-19,2.7755575615628914e-17,2.220446049250313e-16,As published (2024): numerically degenerate specification
+thesis_placebo_4,All,3.3306690738754696e-16,0.0,4.440892098500626e-16,As published (2024): numerically degenerate specification
+thesis_placebo_5,All,3.608224830031759e-16,3.469446951953614e-18,3.3306690738754696e-16,As published (2024): numerically degenerate specification
+thesis_placebo_6,All,1.734723475976807e-16,5.204170427930421e-18,5.551115123125783e-16,As published (2024): numerically degenerate specification
+thesis_placebo_7,All,1.687538997430238e-14,0.0,4.973799150320701e-14,As published (2024): numerically degenerate specification
+thesis_placebo_8,All,8.465450562766819e-16,6.071532165918825e-18,3.219646771412954e-15,As published (2024): numerically degenerate specification
+thesis_placebo_9,All,1.4557799410397365e-14,4.7704895589362195e-18,5.084821452783217e-14,As published (2024): numerically degenerate specification
+thesis_placebo_10,All,8.118505867571457e-16,1.0408340855860843e-17,1.8318679906315083e-15,As published (2024): numerically degenerate specification
+thesis_placebo_11,All,7.771561172376096e-16,0.0,2.55351295663786e-15,As published (2024): numerically degenerate specification
+thesis_placebo_12,All,2.7755575615628914e-16,2.7755575615628914e-17,4.510281037539698e-16,As published (2024): numerically degenerate specification
+thesis_placebo_13,All,4.510281037539698e-16,0.0,1.3322676295501878e-15,As published (2024): numerically degenerate specification
+thesis_placebo_14,All,4.440892098500626e-16,0.0,8.881784197001252e-16,As published (2024): numerically degenerate specification
+thesis_placebo_15,All,2.7755575615628914e-17,0.0,4.440892098500626e-16,As published (2024): numerically degenerate specification
+thesis_placebo_16,All,2.0539125955565396e-15,0.0,2.7755575615628914e-15,As published (2024): numerically degenerate specification
+thesis_window_2014,All,1.3877787807814457e-16,6.938893903907228e-18,4.440892098500626e-16,As published (2024): numerically degenerate specification

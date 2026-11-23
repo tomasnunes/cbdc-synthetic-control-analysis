@@ -1,0 +1,26 @@
+case,run,max_dw,d_loss_v,max_dgap,label
+thesis_main,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_default_optim,default,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_4,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_5,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_7,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_8,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_13,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_14,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_loo_16,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_2,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_3,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_4,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_5,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_6,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_7,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_8,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_9,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_10,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_11,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_12,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_13,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_14,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_15,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_placebo_16,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification
+thesis_window_2014,All,0.0000,0.0000,0.0000,As published (2024): numerically degenerate specification

@@ -1,0 +1,10 @@
+predictor,max_abs,sd,max_abs_scaled,degenerate,label
+PCPI_IX_CH_DM,0.0000,0.0000,2.9698,True,As published (2024): numerically degenerate specification
+FILR_PA_DM,0.0000,0.0000,2.8273,True,As published (2024): numerically degenerate specification
+FISR_PA_DM,0.0000,0.0000,2.5712,True,As published (2024): numerically degenerate specification
+IR_SPREAD_DM,0.0000,0.0000,2.6241,True,As published (2024): numerically degenerate specification
+FITB_PA_DM,0.0000,0.0000,2.7025,True,As published (2024): numerically degenerate specification
+BANK_PREM_RATE_DM,0.0000,0.0000,2.4969,True,As published (2024): numerically degenerate specification
+FM2_CH_DM,0.0000,0.0000,2.3264,True,As published (2024): numerically degenerate specification
+FM2_NGDP_DM,0.0000,0.0000,2.1621,True,As published (2024): numerically degenerate specification
+FM2_RES_DM,0.0000,0.0000,2.5406,True,As published (2024): numerically degenerate specification
