@@ -143,6 +143,17 @@ def test_file_on_one_side_only_fails(tmp_path):
     assert "thesis-corrected/extra.csv" in result.stdout
 
 
+def test_untracked_dot_files_are_ignored(tmp_path):
+    # Finder leaves a gitignored .DS_Store in folders it has shown.
+    regenerated, committed = trees(tmp_path)
+    (committed / ".DS_Store").write_bytes(b"\0")
+    (committed / "thesis-corrected/.DS_Store").write_bytes(b"\0")
+
+    result = check(regenerated, committed)
+
+    assert result.returncode == 0, result.stdout
+
+
 def test_r_record_is_not_expected_in_the_regenerated_tree(tmp_path):
     # results/thesis-as-published/r/ is written only by `make r-record`.
     regenerated, committed = trees(tmp_path)

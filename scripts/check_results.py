@@ -11,6 +11,7 @@ column (labels, flags such as ``interpolation``) must match exactly, as must
 every cell of a ``*_display.csv`` table. Figures must exist but are not
 compared. Any other file must match byte for byte. The R record under
 ``thesis-as-published/r/`` is skipped: only ``make r-record`` writes it.
+Dot-files are skipped too.
 
 Exits 1 and prints ``file: problem`` lines, at most 10 per file.
 """
@@ -32,9 +33,15 @@ MAX_PER_FILE = 10
 
 
 def files(root: Path) -> set[str]:
-    """Paths of the files under ``root``, relative to it, without the R record."""
-    paths = (p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
-    return {rel for rel in paths if not rel.startswith(R_RECORD)}
+    """Paths of the files under ``root``, relative to it, without the R record
+    or dot-files (an untracked Finder ``.DS_Store``, say)."""
+    paths = (p.relative_to(root) for p in root.rglob("*") if p.is_file())
+    return {
+        rel.as_posix()
+        for rel in paths
+        if not rel.as_posix().startswith(R_RECORD)
+        and not any(part.startswith(".") for part in rel.parts)
+    }
 
 
 def numbers(column: pd.Series) -> np.ndarray | None:

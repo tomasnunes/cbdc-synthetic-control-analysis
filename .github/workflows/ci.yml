@@ -83,14 +83,22 @@ jobs:
         with:
           r-version: "4.3.3"
       # renv/settings.json keeps the library in the project (no global renv
-      # cache), so the project library itself is cached.
-      - uses: actions/cache@v4
+      # cache), so the project library itself is cached. It is saved right
+      # after the restore: actions/cache saves only when the whole job
+      # succeeds, and the comparison below is expected to fail at first.
+      - uses: actions/cache/restore@v4
+        id: renv-cache
         with:
           path: reproduction/r/renv/library
           key: renv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reproduction/r/renv.lock') }}
       - name: Restore the renv library
         working-directory: reproduction/r
         run: Rscript -e 'renv::restore(prompt = FALSE)'
+      - uses: actions/cache/save@v4
+        if: steps.renv-cache.outputs.cache-hit != 'true'
+        with:
+          path: reproduction/r/renv/library
+          key: ${{ steps.renv-cache.outputs.cache-primary-key }}
       - name: make r-record
         run: make r-record RECORD_OUT="$RUNNER_TEMP/record"
       - name: Compare SHA256SUMS with the committed one

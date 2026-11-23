@@ -106,7 +106,8 @@ dependency scan. See `crosscheck/README.md`.
   `make all` (`check-results`, then the tests), the privacy check over the
   tracked files and the git history, ruff, and `cffconvert --validate`.
 - **R record** (`macos-15`, informational): R 4.3.3, `renv::restore()` (the
-  project library is cached), then
+  project library is cached, and saved right after the restore, so a failing
+  comparison does not lose it), then
   `make r-record RECORD_OUT=$RUNNER_TEMP/record`. Every line of the
   `SHA256SUMS` it writes must appear unchanged in the committed
   `tests/fixtures/SHA256SUMS`, which also lists the robustness and cross-check
