@@ -1,0 +1,11 @@
+variant,donors,pre_mspe,year,gap,n_months,partial,label
+all_donors,12,0.0105,2021,-0.0305,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+all_donors,12,0.0105,2022,-0.3227,3,TT 2022 (3 months),"2025 refit sensitivity: weights refitted, not held fixed"
+all_donors,12,0.0105,2023,-0.8363,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+all_donors,12,0.0105,2024,-0.8823,11,TT 2024 (11 months),"2025 refit sensitivity: weights refitted, not held fixed"
+all_donors,12,0.0105,2025,-0.6494,2,TT 2025 (2 months),"2025 refit sensitivity: weights refitted, not held fixed"
+without_TT,11,0.0211,2021,-0.0956,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+without_TT,11,0.0211,2022,-0.3286,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+without_TT,11,0.0211,2023,-0.7130,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+without_TT,11,0.0211,2024,-0.8276,12,,"2025 refit sensitivity: weights refitted, not held fixed"
+without_TT,11,0.0211,2025,-0.4551,12,,"2025 refit sensitivity: weights refitted, not held fixed"

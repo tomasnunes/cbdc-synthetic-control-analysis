@@ -20,10 +20,12 @@ reproduce:
 	uv run python analysis/01_thesis_as_published.py
 	uv run python analysis/02_thesis_corrected.py
 	uv run python analysis/03_build_panel.py
+	uv run python analysis/04_update.py
 
 # The post-thesis update from the committed raw snapshot (data/raw/CURRENT).
 update:
 	uv run python analysis/03_build_panel.py
+	uv run python analysis/04_update.py
 
 # Live pull from the IMF and the World Bank into data/raw/<UTC date>/, then
 # data/raw/CURRENT names it. The only target that uses the network, so it

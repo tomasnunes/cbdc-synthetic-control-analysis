@@ -147,10 +147,13 @@ def build_panel(snapshot_dir: Path) -> pd.DataFrame:
     return panel
 
 
-def outcome_matrix(panel: pd.DataFrame, variable: str = "FIDR_PA") -> pd.DataFrame:
-    """``variable`` as years x 2-letter codes (the thesis CSV's country labels)."""
+def outcome_matrix(
+    panel: pd.DataFrame, variable: str = "FIDR_PA", values: str = "value"
+) -> pd.DataFrame:
+    """The ``values`` column of ``variable`` (its value, or e.g. ``n_months``)
+    as years x 2-letter codes (the thesis CSV's country labels)."""
     rows = panel[panel["variable"] == variable]
-    return rows.pivot(index="year", columns="code", values="value")
+    return rows.pivot(index="year", columns="code", values=values)
 
 
 def bridge(panel: pd.DataFrame, thesis_csv: Path) -> pd.DataFrame:

@@ -1,0 +1,4 @@
+sample,data,dropped,post_end,units,ratio,rank,n,p,p_floor,ranked_above,partial,pool_effect_note
+frozen_thesis,thesis CSV,,2023,16,7.1655,2,16,0.1250,0.0625,VC,,"Reference: the frozen thesis data and pool, 16 units, post-period 2021-2023."
+frozen_balanced_units,thesis CSV,BB,2023,15,7.1655,1,15,0.0667,0.0667,,,"Frozen thesis data without BB: only units differ from the reference, so any change in p from it is a pool effect (N 16 to 15, floor 0.0625 to 0.0667)."
+rebuilt_balanced,rebuilt panel,BB,2024,15,9.1419,1,15,0.0667,0.0667,,TT 2022 (3 months); TT 2024 (11 months),"Rebuilt panel, post-period 2021-2024: the 15 units with deposit data in every year 2010-2024 (BB dropped as donor and placebo), every placebo refitted. Any change in p from the reference combines the pool effect of dropping units (row above) with the rebuilt data and years."
