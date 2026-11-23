@@ -1,0 +1,3 @@
+# The cross-check project has its own renv (crosscheck/renv.lock); keep its
+# packages (quadprog, augsynth) out of this record project's dependency scan.
+/crosscheck/

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""`make r-record` refuses to run off the record platform, before R starts."""
+"""The R targets (`make r-record`, `r-robustness`, `crosscheck-r`) refuse to run
+off the record platform, before R starts."""
 
 from __future__ import annotations
 
@@ -28,7 +29,8 @@ def record_hashes() -> dict[str, str]:
 
 
 @pytest.mark.skipif(shutil.which("make") is None, reason="make not installed")
-def test_r_record_refuses_off_platform(monkeypatch, tmp_path):
+@pytest.mark.parametrize("target", ["r-record", "r-robustness", "crosscheck-r"])
+def test_r_target_refuses_off_platform(target, monkeypatch, tmp_path):
     # Stand-ins for R that leave a marker: the platform check must come first
     # and must not need R at all.
     bin_dir = tmp_path / "bin"
@@ -45,7 +47,7 @@ def test_r_record_refuses_off_platform(monkeypatch, tmp_path):
 
     before = record_hashes()
     result = subprocess.run(
-        ["make", "-C", str(paths.REPO), "r-record", f"RECORD_OUT={out}"],
+        ["make", "-C", str(paths.REPO), target, f"RECORD_OUT={out}"],
         capture_output=True,
         text=True,
         timeout=60,

@@ -1,0 +1,2 @@
+estimator,optimizer,donors,demean_start,demean_end,fit_start,fit_end,pre_mspe,outcome_only_pre_mspe,rel_mspe_gap,max_abs_dw,role,gap_2021,gap_2022,gap_2023,max_dw_at_r_v,w_AG,w_BB,w_BZ,w_DM,w_GD,w_KN,w_VC,w_LC,w_MS,w_AI,w_TT,w_JM,w_FJ,w_MU,w_DO
+adh_outcome_lags,All,15,2010,2020,2010,2020,0.0079,0.0079,0.0000,0.0000,test,0.1679,-0.3684,-1.0235,0.0000,0.0000,0.0000,0.1539,0.0000,0.0000,0.2679,0.0000,0.0000,0.0000,0.0000,0.1706,0.2477,0.0552,0.0443,0.0603

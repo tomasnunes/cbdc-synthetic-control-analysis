@@ -1,0 +1,8 @@
+estimator,donor_set,optimizer,donors,demean_start,demean_end,fit_start,fit_end,train_mspe,validation_mspe,max_dw_at_r_v
+outcome_only,all15,exact,15,2010,2015,2010,2015,0.0001,0.0669,
+outcome_only,rule_A,exact,12,2010,2015,2010,2015,0.0009,0.0884,
+outcome_only,rule_B,exact,13,2010,2015,2010,2015,0.0009,0.0884,
+adh_levels,rule_A,default,12,2010,2015,2010,2015,0.0139,0.2744,0.0000
+adh_levels,rule_A,All,12,2010,2015,2010,2015,0.0087,0.2821,0.0000
+adh_levels,rule_B,default,13,2010,2015,2010,2015,0.0097,0.4414,0.0000
+adh_levels,rule_B,All,13,2010,2015,2010,2015,0.0088,0.2706,0.0000

@@ -82,6 +82,22 @@ BLAS/LAPACK) and never compiled from source:
 `write_sha256sums()`. The cases come from `../specs.json` and the CSVs it
 names, read with `read.csv`.
 
+## Robustness runs and cross-checks
+
+`make r-robustness` runs `robustness_runs.R` in this same record library,
+with the same platform and library checks, because it calls `synth()`. It
+writes `tests/fixtures/robustness_levels.json` (ADH with the covariates in
+levels under the missing-data rules of spec §9, each rule and the invalid
+as-is run with both optimizers, full window and cross-validation) and
+`robustness_theory.json` (the 11 demeaned outcome lags as the only predictors,
+optimx "All"), then rewrites `SHA256SUMS`. The script's header describes each
+case; `analysis/05_robustness.py` verifies every run at R's V.
+
+The independent solvers (quadprog, augsynth) live in their own renv project,
+`crosscheck/` (`make crosscheck-r`), so that installing them cannot change
+this library; `.renvignore` keeps that directory out of this project's
+dependency scan. See `crosscheck/README.md`.
+
 ## Fixture format
 
 Every number is a hex float (`sprintf("%a")`; `NA` is `null`, NaN and ±Inf are

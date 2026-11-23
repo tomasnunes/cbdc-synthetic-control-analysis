@@ -1,0 +1,47 @@
+{
+  "package": "augsynth",
+  "version": "0.2.0",
+  "github_sha": "7a90ea48877fae7925a72cb50bc03a315bc7c042",
+  "data": "data/thesis-2024-05-15/synthetic-control-dataset-bahamas-yearly.csv",
+  "call": "augsynth(FIDR_PA ~ treated, country, year, data = <thesis, year >= 2010>, t_int = 2021, progfunc = \"None\", fixedeff = TRUE)",
+  "runs": {
+    "main": {
+      "treated": "BS",
+      "donors": [
+        "AG",
+        "AI",
+        "BB",
+        "BZ",
+        "DM",
+        "DO",
+        "FJ",
+        "GD",
+        "JM",
+        "KN",
+        "LC",
+        "MS",
+        "MU",
+        "TT",
+        "VC"
+      ],
+      "w": [
+        "-0x1.8224d59a751c5p-31",
+        "-0x1.216e22d29de74p-32",
+        "-0x1.cfeed69f49c1fp-31",
+        "0x1.3b3adba8959d4p-3",
+        "-0x1.0b3fe249ceb97p-30",
+        "0x1.edd27533b4f33p-5",
+        "0x1.c472493f08e66p-5",
+        "-0x1.dcbc48e239edep-30",
+        "0x1.fb3cb5ba83a13p-3",
+        "0x1.125e5046a28f8p-2",
+        "-0x1.ea9c213ce4625p-32",
+        "-0x1.73c5eb5b642e2p-30",
+        "0x1.6b4946c686f23p-5",
+        "0x1.5d684daebc522p-3",
+        "-0x1.46aad5897f09cp-31"
+      ],
+      "l2_imbalance": "0x1.2d2fd6af58c72p-2"
+    }
+  }
+}
