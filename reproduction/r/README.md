@@ -98,6 +98,56 @@ The independent solvers (quadprog, augsynth) live in their own renv project,
 this library; `.renvignore` keeps that directory out of this project's
 dependency scan. See `crosscheck/README.md`.
 
+## Continuous integration
+
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) has two jobs:
+
+- **Python** (`ubuntu-latest` and `macos-15`): `uv sync --frozen`, then
+  `make all` (`check-results`, then the tests), the privacy check over the
+  tracked files and the git history, ruff, and `cffconvert --validate`.
+- **R record** (`macos-15`, informational): R 4.3.3, `renv::restore()` (the
+  project library is cached), then
+  `make r-record RECORD_OUT=$RUNNER_TEMP/record`. Every line of the
+  `SHA256SUMS` it writes must appear unchanged in the committed
+  `tests/fixtures/SHA256SUMS`, which also lists the robustness and cross-check
+  fixtures. The job uploads the lines that differ and the runner's
+  `library_manifest.txt`. It runs on changes under `reproduction/r/`, on
+  demand and monthly, with `continue-on-error` and a 45-minute timeout.
+
+Expect the R job to differ at first. On the runner, renv installs CRAN
+binaries or source builds of the pinned versions, which need not be the
+binaries that made the record; comparing the runner's `library_manifest.txt`
+with the committed one shows whether they are. The job is evidence about
+cross-machine reproducibility, not a gate.
+
+**What has been verified.** No job has run on GitHub: the repository was not
+yet published. The workflow file was checked locally only. `actionlint` was not
+available, so the file was parsed with PyYAML and validated against the GitHub
+Actions schema with `act -l` for each trigger, which also resolves the job
+graph; no job ran in a container, so the Linux Python job has not run anywhere.
+On the record machine (macOS, Apple silicon), a fresh clone passed
+`uv sync --frozen && make all` with `CBDC_OFFLINE=1`, and `make r-record` from
+that clone, in the record library, wrote fixtures whose `SHA256SUMS` lines all
+appear in the committed manifest.
+
+**Known risks on another machine** (not fixed; the CI runs will show them):
+
+- `check-results` allows numeric columns to differ by rtol 1e-9 / atol 1e-12,
+  but compares display tables as text. A difference that rounds to zero can
+  print as `-0.0000` on one machine and `0.0000` on another
+  (`results/update/bridge_display.csv` has 459 `-0.0000` cells), and a value on
+  a 4-decimal rounding boundary can round either way.
+- Prop 99's R-default search (`test_rdefault_published_cases[prop99]`) is
+  decided by Nelder-Mead only because BFGS from the regression start stops on a
+  singular `solve()`: the reciprocal condition number is 1.88e-16, just under
+  the threshold of 2.22e-16 (machine epsilon). Another LAPACK, such as OpenBLAS
+  on Linux, may land above the threshold; that BFGS run would then go ahead and
+  could decide the search, and the test would fail.
+- The two R-default divergence sentinels, `test_basque_rdefault_matches_r` and
+  `test_germany_train_rdefault_matches_r`, are non-strict xfails whose BFGS
+  paths depend on the BLAS build. On another machine either may pass (XPASS)
+  without failing the suite.
+
 ## Fixture format
 
 Every number is a hex float (`sprintf("%a")`; `NA` is `null`, NaN and ±Inf are

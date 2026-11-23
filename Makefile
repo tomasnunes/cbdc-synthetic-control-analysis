@@ -19,7 +19,9 @@ DARWIN_ARM64_ONLY = platform="$${CBDC_FAKE_UNAME:-$$(uname -sm)}"; \
 	  exit 1; \
 	fi
 
-.PHONY: test reproduce update fetch r-record r-robustness crosscheck-r
+.PHONY: all test reproduce check-results update fetch r-record r-robustness crosscheck-r
+
+all: check-results test
 
 test:
 	uv run pytest
@@ -31,6 +33,18 @@ reproduce:
 	uv run python analysis/03_build_panel.py
 	uv run python analysis/04_update.py
 	uv run python analysis/05_robustness.py
+
+# `reproduce` into a fresh temporary directory, then compare it with the
+# committed results (scripts/check_results.py): first the rebuilt panel with
+# data/processed/, then everything else with results/. The directory is kept
+# if a check fails.
+check-results:
+	@tmp=$$(mktemp -d) && echo "check-results: regenerating into $$tmp" && \
+	CBDC_RESULTS_DIR=$$tmp $(MAKE) --no-print-directory reproduce && \
+	uv run python scripts/check_results.py $$tmp/processed data/processed && \
+	rm -r $$tmp/processed && \
+	uv run python scripts/check_results.py $$tmp results && \
+	rm -r $$tmp
 
 # The post-thesis update from the committed raw snapshot (data/raw/CURRENT).
 update:

@@ -1,0 +1,117 @@
+# SPDX-License-Identifier: GPL-2.0-only
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 1 * *"  # monthly, for the R record job
+
+permissions:
+  contents: read
+
+env:
+  # Multithreaded OpenBLAS stalled a run for more than 23 minutes.
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  # Every `uv run`, including the Makefile's, uses uv.lock as it is.
+  UV_FROZEN: "1"
+
+jobs:
+  python:
+    name: Python (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The privacy check reads every commit. On a pull request, check out
+          # its head: GitHub's merge commit is not authored by the owner.
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv sync --frozen
+      - name: Regenerate and compare the results, then run the tests
+        run: make all
+      - name: Privacy check (tracked files and git history)
+        run: uv run --frozen python scripts/privacy_check.py --git-log
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen cffconvert --validate
+
+  # Job-level path filter for the R job (workflow `paths` would also gate the
+  # Python job).
+  changes:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      r: ${{ steps.filter.outputs.r }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            r:
+              - 'reproduction/r/**'
+
+  # Informational, not a gate: renv installs CRAN or source builds of the
+  # pinned versions, which need not be the binaries that made the record. The
+  # runner's library_manifest.txt shows whether they are.
+  r-record:
+    name: R record (macOS 15, informational)
+    needs: changes
+    if: >-
+      !cancelled() && (github.event_name == 'schedule'
+      || github.event_name == 'workflow_dispatch'
+      || needs.changes.outputs.r == 'true')
+    runs-on: macos-15
+    continue-on-error: true
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.3.3"
+      # renv/settings.json keeps the library in the project (no global renv
+      # cache), so the project library itself is cached.
+      - uses: actions/cache@v4
+        with:
+          path: reproduction/r/renv/library
+          key: renv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reproduction/r/renv.lock') }}
+      - name: Restore the renv library
+        working-directory: reproduction/r
+        run: Rscript -e 'renv::restore(prompt = FALSE)'
+      - name: make r-record
+        run: make r-record RECORD_OUT="$RUNNER_TEMP/record"
+      - name: Compare SHA256SUMS with the committed one
+        run: |
+          # Every line r-record writes must appear in the committed manifest,
+          # which also lists the robustness and cross-check fixtures.
+          record="$RUNNER_TEMP/record/tests/fixtures/SHA256SUMS"
+          test -s "$record"
+          grep -vxF -f tests/fixtures/SHA256SUMS "$record" > "$RUNNER_TEMP/sha256sums-diff.txt" || true
+          if [ -s "$RUNNER_TEMP/sha256sums-diff.txt" ]; then
+            echo "Fixtures that differ from the committed record:"
+            cat "$RUNNER_TEMP/sha256sums-diff.txt"
+            exit 1
+          fi
+          echo "Every fixture matches the committed record."
+      - name: Upload the diff and the runner's library manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r-record-diff
+          path: |
+            ${{ runner.temp }}/sha256sums-diff.txt
+            ${{ runner.temp }}/record/reproduction/r/library_manifest.txt
+          if-no-files-found: warn
