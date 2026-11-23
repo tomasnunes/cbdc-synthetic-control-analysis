@@ -74,11 +74,15 @@ def test_reproduces_r_placebo_ratios_from_r_weights():
 
     t = placebo_in_space(estimator, units16, "BS", PRE, POST)
 
+    # Gaps at 1e-12 absolute; ratios divide by a pre-RMSPE as small as 0.06,
+    # which amplifies gap error ~17x, so they are compared relatively.
+    for u, f in R_RUNS.items():
+        donors = [c for c in units16 if c != u]
+        gap = estimator(u, donors).gap
+        np.testing.assert_allclose(gap, f["runs"]["All"]["gap"], rtol=0, atol=1e-12)
     expected = pd.Series({u: r_ratio(f) for u, f in R_RUNS.items()})
     assert sorted(t.ratios.index) == sorted(units16)
-    np.testing.assert_allclose(
-        t.ratios.loc[expected.index], expected, rtol=0, atol=1e-12
-    )
+    np.testing.assert_allclose(t.ratios.loc[expected.index], expected, rtol=1e-12)
     # As published: the Bahamas ranks first of 16, at the floor.
     assert (t.rank, t.n) == (1, 16) and t.excluded == []
     assert t.p == pytest.approx(0.0625) and t.p_floor == pytest.approx(1 / 16)

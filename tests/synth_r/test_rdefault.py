@@ -102,6 +102,7 @@ def test_basque_rdefault():
 
 @pytest.mark.xfail(
     strict=False,
+    raises=AssertionError,
     reason="BFGS path follows rounding noise (regression start cond ~1.6e12)",
 )
 def test_basque_rdefault_matches_r():
@@ -113,9 +114,11 @@ def test_basque_rdefault_matches_r():
     assert np.max(np.abs(r.solution_w - run["solution_w"])) <= 5e-5
 
 
-@pytest.mark.xfail(strict=False, reason="BFGS path depends on BLAS build")
+@pytest.mark.xfail(
+    strict=False, raises=AssertionError, reason="BFGS path depends on BLAS build"
+)
 def test_germany_train_rdefault_matches_r():
-    # Known miss: |dW| 8.9e-5 on Accelerate.
+    # Known miss: |dW| 1.1e-4 on Accelerate (this port).
     assert_matches_r_levels("germany_train", "default_adhipop")
 
 
