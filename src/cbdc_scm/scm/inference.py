@@ -154,11 +154,18 @@ def rank_placebos(gaps: dict, treated, pre_years, post_years) -> PlaceboTable:
     """Rank ``treated`` among the units of ``gaps`` (unit to gap Series) by the
     post/pre RMSPE ratio, leaving out the units that interpolate.
 
-    Raises ``ValueError`` if ``treated`` itself interpolates: it then has no
-    ratio, so no ratio-based p-value.
+    Raises ``ValueError`` if a gap is missing a pre or post year, or if
+    ``treated`` itself interpolates: it then has no ratio, so no ratio-based
+    p-value.
     """
     pre_mspe = pd.Series({u: _mspe(gap, pre_years) for u, gap in gaps.items()})
     post_mspe = pd.Series({u: _mspe(gap, post_years) for u, gap in gaps.items()})
+    missing = list(pre_mspe.index[pre_mspe.isna() | post_mspe.isna()])
+    if missing:
+        raise ValueError(
+            f"gaps missing a pre or post year: {missing}; keep the units with data "
+            "in every year (cbdc_scm.scm.inference.balanced_units)"
+        )
     if _interpolates(pre_mspe[treated]):
         raise ValueError(
             f"the treated unit {treated!r} interpolates (pre-RMSPE <= 1e-6): "

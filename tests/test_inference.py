@@ -219,16 +219,18 @@ def test_treated_interpolating_raises():
         placebo_in_space(oo_estimator(Y, pre, post), units16, "AG", pre, post)
 
 
-def test_mspe_does_not_skip_missing():
+@pytest.mark.parametrize("unit, year", [("A", 2013), ("T", 2010)])
+def test_mspe_does_not_skip_missing(unit, year):
     years = [2010, 2011, 2012, 2013]
     gaps = {
         "T": pd.Series([0.1, -0.1, 0.5, 0.6], index=years),
-        "A": pd.Series([0.2, -0.2, 0.3, np.nan], index=years),  # 2013 missing
+        "A": pd.Series([0.2, -0.2, 0.3, 0.4], index=years),
     }
+    # A placebo missing a post year; the treated unit missing a pre year.
+    gaps[unit].loc[year] = np.nan
 
-    t = rank_placebos(gaps, "T", range(2010, 2012), range(2012, 2014))
-
-    assert np.isnan(t.ratios["A"])  # not a ratio over 2012 alone
+    with pytest.raises(ValueError, match=rf"\['{unit}'\].*balanced_units"):
+        rank_placebos(gaps, "T", range(2010, 2012), range(2012, 2014))
 
 
 def test_balanced_units_drops_brb_after_2022():
