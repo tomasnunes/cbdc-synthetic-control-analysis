@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: >-
+  If you use these results, please cite the thesis (the preferred citation
+  below). If you use the code, please also cite this repository.
+type: software
+title: >-
+  cbdc-synthetic-control-analysis: reproduction, correction and update of a
+  synthetic-control study of the Bahamas' Sand Dollar
+abstract: >-
+  Companion repository for a master's thesis on the Sand Dollar, the central
+  bank digital currency of The Bahamas. It reproduces the thesis's published
+  synthetic-control results exactly, shows that the published specification is
+  numerically degenerate, re-estimates the effect on bank deposit rates with an
+  outcome-only demeaned synthetic control, and extends the analysis with IMF
+  and World Bank data through 2024 (2025 as a refit sensitivity).
+authors:
+  - given-names: Tomás
+    family-names: Nunes
+repository-code: "https://github.com/tomasnunes/cbdc-synthetic-control-analysis"
+license:
+  - GPL-2.0-only
+  - CC-BY-4.0
+keywords:
+  - central bank digital currency
+  - CBDC
+  - Sand Dollar
+  - The Bahamas
+  - synthetic control method
+  - deposit rates
+  - replication
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis (Work Project), Master's in Economics"
+  title: >-
+    On Central Bank Digital Currencies: What Can We Learn from the Recent
+    Experience of The Bahamas?
+  authors:
+    - given-names: Tomás
+      family-names: Nunes
+  institution:
+    name: Nova School of Business and Economics
+    country: PT
+  date-published: "2024-05-17"
+  year: 2024
+  url: "https://github.com/tomasnunes/cbdc-synthetic-control-analysis"
