@@ -114,17 +114,18 @@ def test_verification_all_pass(results):
 
 def test_fragility_table(results):
     fragility = read(results, "thesis-as-published", "fragility").set_index("variant")
-    expect = {  # variant: (loss_v, 2023 gap)
-        "published": (0.0106956, -1.082),
-        "decimal_roundtrip": (0.0178960, None),
-        "better_v": (0.0097074, -1.025),
-        "default_optim": (0.0247722, -0.043),
-        "window_2014": (0.0111874, -1.218),
+    # variant: (loss_v, 2023 gap). The loss_v pins are R's loss_v (tests/fixtures/)
+    # to 10 significant digits; rounded to 7 decimal places they are the plan's.
+    expect = {
+        "published": (0.01069564577, -1.082),
+        "decimal_roundtrip": (0.01789600334, None),
+        "better_v": (0.009707384425, -1.025),
+        "default_optim": (0.02477216458, -0.043),
+        "window_2014": (0.01118739286, -1.218),
     }
     assert list(fragility.index) == list(expect)
     for variant, (loss_v, gap_2023) in expect.items():
-        # The pins are R's loss_v rounded to 7 decimal places.
-        assert fragility.loc[variant, "loss_v"] == pytest.approx(loss_v, abs=5e-8)
+        assert fragility.loc[variant, "loss_v"] == pytest.approx(loss_v, rel=1e-6)
         if gap_2023 is not None:
             assert fragility.loc[variant, "gap_2023"] == pytest.approx(
                 gap_2023, abs=1e-3
