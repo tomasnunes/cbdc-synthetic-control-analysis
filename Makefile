@@ -10,7 +10,7 @@ RECORD_OUT ?= $(CURDIR)
 R_PROJECT := reproduction/r
 RSCRIPT := cd $(R_PROJECT) && TZ=UTC LC_ALL=C Rscript
 
-.PHONY: test reproduce r-record
+.PHONY: test reproduce fetch r-record
 
 test:
 	uv run pytest
@@ -19,6 +19,12 @@ test:
 reproduce:
 	uv run python analysis/01_thesis_as_published.py
 	uv run python analysis/02_thesis_corrected.py
+
+# Live pull from the IMF and the World Bank into data/raw/<UTC date>/, then
+# data/raw/CURRENT names it. The only target that uses the network, so it
+# unsets CBDC_OFFLINE for this recipe alone.
+fetch:
+	env -u CBDC_OFFLINE uv run python -m cbdc_scm.data.snapshot
 
 # The as-published thesis record and the canonical fixtures. Only on Darwin
 # arm64 (CBDC_FAKE_UNAME overrides `uname -sm`, for the guard test) and only

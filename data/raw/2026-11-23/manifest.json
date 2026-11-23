@@ -1,0 +1,378 @@
+{
+  "retrieved_utc": "2026-11-23T01:05:06Z",
+  "imf_detail": "dataonly",
+  "gzip": false,
+  "files": [
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BHS.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "8c2f93d9c8b89ccb627cdbc13529ff897750fa779a8e8095af7bb8d60401c78e",
+      "path": "imf/MFS_IR_A_BHS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/ATG.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "eaac971e0ee5d990d9673b026152b35e55b488fe82d0c4c75f35b0912f29e1ee",
+      "path": "imf/MFS_IR_A_ATG.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BRB.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "f3f5301b4c3185a84b1a533c47a450801897c43404efa8b65b57493ced00614b",
+      "path": "imf/MFS_IR_A_BRB.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BLZ.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "0bdb6daffbf1ec395197bb9ca95da5cba30d79a1c1291640478143b46da6bd1c",
+      "path": "imf/MFS_IR_A_BLZ.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/DMA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "1e0f3ba2d5a21271678b5226a48c9ce6461f14c95fd794e46fed58f2178e4d87",
+      "path": "imf/MFS_IR_A_DMA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/GRD.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "3231eab6cac82480132cdff4940540aaaa37be406aa33d053daae3371f79fda7",
+      "path": "imf/MFS_IR_A_GRD.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/KNA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "4b2b552c6b0de19ac778ef133eb1dfd4f5dc44d13a800b25e40f609b2089aa03",
+      "path": "imf/MFS_IR_A_KNA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/VCT.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "b932e6d359444335f7c49997c2d0063c237eba85ce1f02895f1fbd72558e9f56",
+      "path": "imf/MFS_IR_A_VCT.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/LCA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "2baecd643b1100fc50c7477ecf011aadad8fbab58cbab449c688e1570dee1e12",
+      "path": "imf/MFS_IR_A_LCA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/MSR.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "da3ddcc14504e7d224586a5850b9544ea0934b6c6ce03b062c6f825303d07298",
+      "path": "imf/MFS_IR_A_MSR.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/AIA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "43c6f8ba2a13ecfcdb7486b34406976cf1ed52b5088a8d5835092df8c4ab2466",
+      "path": "imf/MFS_IR_A_AIA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/TTO.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "5e38dfb1cea659b8909d71d22593e08552c9bba3565dbbc696dd07e849670bab",
+      "path": "imf/MFS_IR_A_TTO.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/JAM.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "0f7a4e32efa2b24da9b3a06d2d38708a729f3be1032f1003348ff465bddfe34b",
+      "path": "imf/MFS_IR_A_JAM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/FJI.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "df5e3804bbfec14a92174aaf000e1570fb33c754bda58dba601f33a504900190",
+      "path": "imf/MFS_IR_A_FJI.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/MUS.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "ffc4ecec218fe27125fdc89f2aae1bf0ecd5c5426f16bfe0bf151b506364abfd",
+      "path": "imf/MFS_IR_A_MUS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/DOM.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.A?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "0194e932c9695211cd203fcdf06e76553013bde56f0fc4f827bb6660d4da2b59",
+      "path": "imf/MFS_IR_A_DOM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BHS.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "52f2bf6ae97771373809aaab26d841e0bcb59a8f36d6e57efdf53cbc9e97eb91",
+      "path": "imf/MFS_IR_M_BHS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/ATG.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "5e5adbb03b33ff503361f694f83851ac590a87beffa72fde20abe491b7f94a42",
+      "path": "imf/MFS_IR_M_ATG.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BRB.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "1e055045ce49ac6adbc1e7a731010fb0bb9a7c113d1eaf2e30a849340503cf60",
+      "path": "imf/MFS_IR_M_BRB.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/BLZ.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "69ed7a467a4cb902bcbf521c99f6913c12229b22c1afbafa8369876fc6e926b1",
+      "path": "imf/MFS_IR_M_BLZ.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/DMA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "6e9d35069c5fc27dea761a48251047daa1dd445d2adb5ecb4b563e5bccda159d",
+      "path": "imf/MFS_IR_M_DMA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/GRD.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "94690d054706a74405356d1284d012e0784a713fe4a781d28397a2a6b52f45a5",
+      "path": "imf/MFS_IR_M_GRD.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/KNA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "922f8fdc49f9d7eb8c3b58bc54a3a0603b462a5715b7e4c1ebdd908de0f961aa",
+      "path": "imf/MFS_IR_M_KNA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/VCT.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "a144f8769b161ea5cdf7ad6516a4e7053543b324a6c043beaa87ad960dc4cc50",
+      "path": "imf/MFS_IR_M_VCT.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/LCA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "1c31f11f54f7ab2d50bf64c052b3d01ca34f93aa3390dd0fbdf423228abdd759",
+      "path": "imf/MFS_IR_M_LCA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/MSR.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "cc74b9ac5724092631e6152851a063d809d087483537a8aa7342276a17f214d8",
+      "path": "imf/MFS_IR_M_MSR.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/AIA.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "f3bbb2b2137c3a0bddf0227d6a2c968124e78f5407633e0072c1aaa12d8ad665",
+      "path": "imf/MFS_IR_M_AIA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/TTO.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "0ee7f908153564188e6d95e3402f4592b83a4b8826c847b5901e7c5d5f213946",
+      "path": "imf/MFS_IR_M_TTO.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/JAM.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "b2ca7803fff3913637d2af624210eb06a5a5d40074e9486f0017911351379d97",
+      "path": "imf/MFS_IR_M_JAM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/FJI.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "aac25657aab301d6efe756e0ce87e98adbaefc1222f333cdc6786cd9cdba07c6",
+      "path": "imf/MFS_IR_M_FJI.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/MUS.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "f5bb4ce60113405a6f789cd229da35250ee9be8a741fdfc0d6020480d670d8eb",
+      "path": "imf/MFS_IR_M_MUS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_IR,9.0.0/DOM.MFS135_RT_PT_A_PT+MFS162_RT_PT_A_PT+MFS174_RT_PT_A_PT+GSTBILY_RT_PT_A_PT+MFS166_RT_PT_A_PT.M?detail=dataonly",
+      "flow": "MFS_IR",
+      "version": "9.0.0",
+      "sha256": "5cd269891512f25ec032dff7a73e8a6493f499ce0095e7e51a36b2f88d7fee8b",
+      "path": "imf/MFS_IR_M_DOM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/BHS.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "3793c7d8e171d392b0d486390bd37ea9f30c783665b3bca566aa2689d3269fdd",
+      "path": "imf/CPI_A_BHS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/ATG.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "901de97dd84506963062c752a1718669c260a5e8106c49c7e6a6fcd0fa64920a",
+      "path": "imf/CPI_A_ATG.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/BRB.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "a4e440dd5df2750d4eb6c457c29c0c255b5456d7ca70ccaeac4a66d6a0df4923",
+      "path": "imf/CPI_A_BRB.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/BLZ.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "194b541ebdaff09df84a7481cc111544ce3fd34fab8fa05354b92e4bd03a9b7e",
+      "path": "imf/CPI_A_BLZ.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/DMA.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "84006e40ee0b4607e92a4c7bad924172c55a20f789b878998579bd80a20c5a01",
+      "path": "imf/CPI_A_DMA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/GRD.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "6e90ba05367b726709e4b25e2e05fffe48c9e4665f3cf693c6cb7bcf1dba1fa8",
+      "path": "imf/CPI_A_GRD.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/KNA.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "1786a594fa488dee057427d6f9712067eb4b0c514e26835cc6a7a76951f8aaa5",
+      "path": "imf/CPI_A_KNA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/VCT.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "1d2cd4bb980412a4e580868c5103456a75581af7d58ddf16245fb821cd8304a8",
+      "path": "imf/CPI_A_VCT.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/LCA.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "5c5f499b12c05494327ca372f85051dc2cddbb37b9fb58aa7849279812e35994",
+      "path": "imf/CPI_A_LCA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/MSR.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "d33f011b2060d65520614f54410f2e6d41261130da3608d0e5a1487604c79c21",
+      "path": "imf/CPI_A_MSR.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/AIA.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "937ac8fde0cb22c28ef521279529901d2b5f8bc0ca5bce2f62f3a9a680cf04c0",
+      "path": "imf/CPI_A_AIA.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/TTO.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "50cc9da60dc5f8dd6ea2fe0e5ef9480afcc0dc6fe44b993e1bd7d8cb458e66d8",
+      "path": "imf/CPI_A_TTO.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/JAM.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "92bdc602fc0db15a597b1b7587d0385c5a344bab0db32dcec98d823e8dafadf7",
+      "path": "imf/CPI_A_JAM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/FJI.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "e8a3cf3e765286345c1b0acefd4bc52a4833438850e4e0e1ce31ea1ca8f7f3ec",
+      "path": "imf/CPI_A_FJI.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/MUS.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "cab6eb52dde82f43641e6b80b1068c171740c9dc3e3ae6f0e6c5ece106919816",
+      "path": "imf/CPI_A_MUS.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,CPI,5.0.0/DOM.CPI._T.IX.A?detail=dataonly",
+      "flow": "CPI",
+      "version": "5.0.0",
+      "sha256": "589246bc334b370067d395926a6f36d7e05569701de2fcb305332a4b958e12fb",
+      "path": "imf/CPI_A_DOM.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_MA,10.0.1/MSR.BM_MAI.XDC.A?detail=dataonly",
+      "flow": "MFS_MA",
+      "version": "10.0.1",
+      "sha256": "90befa746485424f09a2d6891c5ec389157dc981ffcc2c79238af1370eac484a",
+      "path": "imf/MFS_MA_A_MSR.csv"
+    },
+    {
+      "url": "https://api.imf.org/external/sdmx/2.1/data/IMF.STA,MFS_MA,10.0.1/AIA.BM_MAI.XDC.A?detail=dataonly",
+      "flow": "MFS_MA",
+      "version": "10.0.1",
+      "sha256": "cce8aad8be51e44db9130a73bc44450e05252dc6c5bd4756188c373fee0317f9",
+      "path": "imf/MFS_MA_A_AIA.csv"
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/BHS;ATG;BRB;BLZ;DMA;GRD;KNA;VCT;LCA;TTO;JAM;FJI;MUS;DOM/indicator/FM.LBL.BMNY.ZG?format=json&per_page=2000",
+      "flow": "FM.LBL.BMNY.ZG",
+      "version": "2026-11-11",
+      "sha256": "86d853a11ace774b1907ded7232e4c331764377380bc3190178770f165a4760e",
+      "path": "wdi/FM.LBL.BMNY.ZG.json"
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/BHS;ATG;BRB;BLZ;DMA;GRD;KNA;VCT;LCA;TTO;JAM;FJI;MUS;DOM/indicator/FM.LBL.BMNY.GD.ZS?format=json&per_page=2000",
+      "flow": "FM.LBL.BMNY.GD.ZS",
+      "version": "2026-11-11",
+      "sha256": "e0fd2cc810232a227b7ad141131878982840b22bd6a7e542ad992d3125f7116b",
+      "path": "wdi/FM.LBL.BMNY.GD.ZS.json"
+    },
+    {
+      "url": "https://api.worldbank.org/v2/country/BHS;ATG;BRB;BLZ;DMA;GRD;KNA;VCT;LCA;TTO;JAM;FJI;MUS;DOM/indicator/FM.LBL.BMNY.IR.ZS?format=json&per_page=2000",
+      "flow": "FM.LBL.BMNY.IR.ZS",
+      "version": "2026-11-11",
+      "sha256": "aa0aecf201d5e5a4034ec9f00fcd02a1e2a32e75bc2a65f61cae753bd1419d38",
+      "path": "wdi/FM.LBL.BMNY.IR.ZS.json"
+    }
+  ]
+}
