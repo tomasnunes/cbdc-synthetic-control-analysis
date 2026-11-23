@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Canonical repository locations.
 
-``RESULTS`` honours ``CBDC_RESULTS_DIR`` and is resolved on every access, so a
-test or ``make check-results`` can redirect outputs. The R record and the test
-fixtures are committed inputs and are always read from the repository.
+``RESULTS`` and ``PANEL`` honour ``CBDC_RESULTS_DIR`` and are resolved on
+every access, so a test or ``make check-results`` can redirect outputs. The R
+record and the test fixtures are committed inputs and are always read from the
+repository.
 """
 
 from __future__ import annotations
@@ -21,7 +22,10 @@ THIRD_PARTY: Path = REPO / "data" / "third_party"
 
 
 def __getattr__(name: str) -> Path:
+    override = os.environ.get("CBDC_RESULTS_DIR")
     if name == "RESULTS":
-        override = os.environ.get("CBDC_RESULTS_DIR")
         return Path(override) if override else REPO / "results"
+    if name == "PANEL":
+        root = Path(override) if override else REPO / "data"
+        return root / "processed" / "panel.csv"
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

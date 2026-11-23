@@ -156,8 +156,10 @@ def test_privacy_check_git_log_flags_author_email(tmp_path):
 def test_results_dir_override(monkeypatch, tmp_path):
     monkeypatch.delenv("CBDC_RESULTS_DIR", raising=False)
     assert paths.RESULTS == paths.REPO / "results"
+    assert paths.PANEL == paths.REPO / "data" / "processed" / "panel.csv"
     monkeypatch.setenv("CBDC_RESULTS_DIR", str(tmp_path))
     assert paths.RESULTS == tmp_path
+    assert paths.PANEL == tmp_path / "processed" / "panel.csv"
     assert paths.R_RECORD == paths.REPO / "results" / "thesis-as-published" / "r"
     assert paths.FIXTURES == paths.REPO / "tests" / "fixtures"
 
