@@ -34,3 +34,10 @@ packages = ["src/cbdc_scm"]
 [tool.pytest.ini_options]
 addopts = "--disable-socket"
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+# Ruff's default rules plus import sorting.
+extend-select = ["I"]

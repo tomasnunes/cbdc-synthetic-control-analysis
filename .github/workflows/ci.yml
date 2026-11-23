@@ -29,21 +29,21 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-15]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          # The privacy check reads every commit. On a pull request, check out
-          # its head: GitHub's merge commit is not authored by the owner.
-          fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: astral-sh/setup-uv@v6
+          fetch-depth: 0  # for the privacy check's --git-log
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           python-version: "3.12"
       - run: uv sync --frozen
       - name: Regenerate and compare the results, then run the tests
         run: make all
-      - name: Privacy check (tracked files and git history)
-        run: uv run --frozen python scripts/privacy_check.py --git-log
+      # The git history is skipped on pull requests, whose commits need not be
+      # the owner's.
+      - name: Privacy check (tracked files; git history except on pull requests)
+        run: uv run --frozen python scripts/privacy_check.py ${{ github.event_name != 'pull_request' && '--git-log' || '' }}
       - run: uv run --frozen ruff check .
       - run: uv run --frozen ruff format --check .
       - run: uv run --frozen cffconvert --validate
@@ -53,11 +53,15 @@ jobs:
   changes:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    # paths-filter lists a pull request's files through the API.
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       r: ${{ steps.filter.outputs.r }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
         id: filter
         with:
           filters: |
@@ -78,7 +82,7 @@ jobs:
     continue-on-error: true
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: "4.3.3"
@@ -86,7 +90,7 @@ jobs:
       # cache), so the project library itself is cached. It is saved right
       # after the restore: actions/cache saves only when the whole job
       # succeeds, and the comparison below is expected to fail at first.
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v6
         id: renv-cache
         with:
           path: reproduction/r/renv/library
@@ -94,7 +98,7 @@ jobs:
       - name: Restore the renv library
         working-directory: reproduction/r
         run: Rscript -e 'renv::restore(prompt = FALSE)'
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@v6
         if: steps.renv-cache.outputs.cache-hit != 'true'
         with:
           path: reproduction/r/renv/library
@@ -114,12 +118,14 @@ jobs:
             exit 1
           fi
           echo "Every fixture matches the committed record."
-      - name: Upload the diff and the runner's library manifest
+      - name: Upload the diff, the regenerated record and the library manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: r-record-diff
+          name: r-record
           path: |
             ${{ runner.temp }}/sha256sums-diff.txt
+            ${{ runner.temp }}/record/tests/fixtures
+            ${{ runner.temp }}/record/results/thesis-as-published/r
             ${{ runner.temp }}/record/reproduction/r/library_manifest.txt
           if-no-files-found: warn

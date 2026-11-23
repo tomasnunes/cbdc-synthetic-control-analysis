@@ -198,9 +198,11 @@ def test_pdf_metadata():
             assert len(pdf.pages) == pages
             assert str(pdf.docinfo["/Title"]) == title
             assert str(pdf.docinfo["/Author"]) == AUTHOR
+            assert "/Producer" not in pdf.docinfo
             xmp = pdf.open_metadata()
             assert xmp.get("dc:title") == title
             assert xmp.get("dc:creator") == [AUTHOR]
+            assert "pdf:Producer" not in xmp
 
         # One line names the file with both checksums: the original's and this copy's.
         digest = hashlib.sha256(path.read_bytes()).hexdigest()

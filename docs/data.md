@@ -160,14 +160,16 @@ Gardeazabal 2003), California's Proposition 99 (Abadie, Diamond & Hainmueller
 
 [`docs/thesis.pdf`](thesis.pdf) and [`docs/defense-slides.pdf`](defense-slides.pdf)
 are the thesis as submitted (17 May 2024) and the slides of its defence (June
-2024). They are copies of the originals with only their Title and Author
-metadata rewritten, with `pikepdf`, in the document information dictionary and
-the XMP packet (the thesis's metadata still carried the university template's
-title, "WORK PROJECT HANDBOOK", and its author). Pages and text are
-unchanged. They are not under the documentation licence: see
+2024). They are copies of the originals with their Title and Author metadata
+rewritten, with `pikepdf`, in the document information dictionary and the XMP
+packet (the thesis's metadata still carried the university template's title,
+"WORK PROJECT HANDBOOK", and its author), and no Producer field. The author's
+name on the thesis's title page and on the first slide is shortened to "Tomás
+Nunes", in the same font, size and place; every other page, and all other
+text, is unchanged. They are not under the documentation licence: see
 [`LICENSE-docs`](../LICENSE-docs).
 
 | File | Title | sha256 of the original | sha256 of this copy |
 |---|---|---|---|
 | `thesis.pdf` | On Central Bank Digital Currencies: What Can We Learn from the Recent Experience of The Bahamas? | `70b55b9198fab874c5f2ff01806b18c035fe53e458491fc6bcc245d11a1e285e` | `ad42a554225531978cb42fe72d465922ac9db437eb80b3cb0b547192f53a8703` |
-| `defense-slides.pdf` | On the Impact of Central Bank Digital Currencies | `ac7293ee5ef9b656c115f251c6d4abe4727d5db0ed6471a020c1510523955c8e` | `5ccd51cfe01d6fb371b5c1b08ab853444b3f4b41192d900c1cf3eeb7119d3ee3` |
+| `defense-slides.pdf` | On the Impact of Central Bank Digital Currencies | `ac7293ee5ef9b656c115f251c6d4abe4727d5db0ed6471a020c1510523955c8e` | `3b380374e3e39ccce15a43b0a996ee53a53cb4e48f07126ff399e2aaab247e3e` |

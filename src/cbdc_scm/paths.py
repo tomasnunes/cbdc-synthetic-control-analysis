@@ -4,6 +4,8 @@
 ``RESULTS`` and ``PANEL`` honour ``CBDC_RESULTS_DIR`` and are resolved on
 every access, so a test or ``make check-results`` can redirect outputs; an
 analysis given a results directory finds the panel with :func:`panel_csv`.
+Read them as ``paths.RESULTS`` and ``paths.PANEL``, never from-import them: a
+from-import freezes the value.
 The R record and the test fixtures are committed inputs and are always read
 from the repository.
 """
@@ -12,6 +14,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # resolved by __getattr__ below
+    RESULTS: Path
+    PANEL: Path
 
 REPO: Path = Path(__file__).resolve().parents[2]
 THESIS_CSV: Path = (

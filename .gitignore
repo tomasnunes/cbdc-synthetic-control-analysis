@@ -9,4 +9,5 @@ dist/
 .ruff_cache/
 .DS_Store
 .Rhistory
+.RData
 .Rproj.user/

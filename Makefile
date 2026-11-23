@@ -24,15 +24,15 @@ DARWIN_ARM64_ONLY = platform="$${CBDC_FAKE_UNAME:-$$(uname -sm)}"; \
 all: check-results test
 
 test:
-	uv run pytest
+	uv run --frozen pytest
 
 # The analyses, from committed data, into CBDC_RESULTS_DIR if set, else results/.
 reproduce:
-	uv run python analysis/01_thesis_as_published.py
-	uv run python analysis/02_thesis_corrected.py
-	uv run python analysis/03_build_panel.py
-	uv run python analysis/04_update.py
-	uv run python analysis/05_robustness.py
+	uv run --frozen python analysis/01_thesis_as_published.py
+	uv run --frozen python analysis/02_thesis_corrected.py
+	uv run --frozen python analysis/03_build_panel.py
+	uv run --frozen python analysis/04_update.py
+	uv run --frozen python analysis/05_robustness.py
 
 # `reproduce` into a fresh temporary directory, then compare it with the
 # committed results (scripts/check_results.py): first the rebuilt panel with
@@ -41,21 +41,21 @@ reproduce:
 check-results:
 	@tmp=$$(mktemp -d) && echo "check-results: regenerating into $$tmp" && \
 	CBDC_RESULTS_DIR=$$tmp $(MAKE) --no-print-directory reproduce && \
-	uv run python scripts/check_results.py $$tmp/processed data/processed && \
+	uv run --frozen python scripts/check_results.py $$tmp/processed data/processed && \
 	rm -r $$tmp/processed && \
-	uv run python scripts/check_results.py $$tmp results && \
+	uv run --frozen python scripts/check_results.py $$tmp results && \
 	rm -r $$tmp
 
 # The post-thesis update from the committed raw snapshot (data/raw/CURRENT).
 update:
-	uv run python analysis/03_build_panel.py
-	uv run python analysis/04_update.py
+	uv run --frozen python analysis/03_build_panel.py
+	uv run --frozen python analysis/04_update.py
 
 # Live pull from the IMF and the World Bank into data/raw/<UTC date>/, then
 # data/raw/CURRENT names it. The only target that uses the network, so it
 # unsets CBDC_OFFLINE for this recipe alone.
 fetch:
-	env -u CBDC_OFFLINE uv run python -m cbdc_scm.data.snapshot
+	env -u CBDC_OFFLINE uv run --frozen python -m cbdc_scm.data.snapshot
 
 # The as-published thesis record and the canonical fixtures, inside the pinned
 # renv project; the platform and library checks run before anything is written.

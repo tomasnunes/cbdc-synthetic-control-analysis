@@ -21,6 +21,20 @@ from cbdc_scm.scm import hexio
 R_HEXIO = Path(__file__).resolve().parents[1] / "reproduction" / "r" / "hexio.R"
 
 
+def _r_has_jsonlite() -> bool:
+    if shutil.which("Rscript") is None:
+        return False
+    probe = subprocess.run(
+        ["Rscript", "-e", "library(jsonlite)"], check=False, capture_output=True
+    )
+    return probe.returncode == 0
+
+
+needs_r = pytest.mark.skipif(
+    not _r_has_jsonlite(), reason="Rscript with jsonlite not available"
+)
+
+
 def _same_bits(a: np.ndarray, b: np.ndarray) -> bool:
     """Bitwise equality, with every NaN treated as the same value."""
     if a.shape != b.shape:
@@ -140,7 +154,7 @@ def test_rejects_decimal_float_and_non_float_arrays(tmp_path):
         hexio.load(tmp_path / "d.json")
 
 
-@pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript not installed")
+@needs_r
 def test_reads_r_written_file(tmp_path):
     path = tmp_path / "r.json"
     code = (
@@ -175,7 +189,7 @@ def _r_roundtrip(tmp_path, expr):
     return hexio.load(path)
 
 
-@pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript not installed")
+@needs_r
 def test_r_atomic_vector_is_array_at_every_length(tmp_path):
     out = _r_roundtrip(
         tmp_path,
@@ -190,7 +204,7 @@ def test_r_atomic_vector_is_array_at_every_length(tmp_path):
     assert out["chr1"] == ["x"]
 
 
-@pytest.mark.skipif(shutil.which("Rscript") is None, reason="Rscript not installed")
+@needs_r
 def test_r_scalars_are_explicit(tmp_path):
     out = _r_roundtrip(
         tmp_path,

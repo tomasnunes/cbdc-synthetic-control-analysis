@@ -6,7 +6,8 @@ Usage: privacy_check.py [--root DIR] [--staged] [--git-log]
 
 Scans tracked files (or the staged ones with --staged) for local absolute
 paths and e-mail addresses. --git-log also scans every commit's author,
-committer and message, and rejects AI-attribution trailers. Exits 1 and prints
+committer and message, where GitHub's noreply addresses are accepted, and
+rejects co-author and generated-with trailers. Exits 1 and prints
 ``file:line: reason`` for each match.
 """
 
@@ -26,7 +27,15 @@ PATH_PATTERNS = {
     "private tmp path": re.compile("/private" + "/tmp"),
     "path-mangled home dir": re.compile("-" + "Users" + "-"),
 }
-EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")
+# The last domain label is letters only, so version pins (pkg@1.2.3) do not match.
+EMAIL = re.compile(
+    r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A-Za-z]{2,}\b"
+)
+# Accepted in git history: any GitHub user's noreply address, and the committer
+# of commits made in GitHub's web UI.
+GITHUB_ADDRESS = re.compile(
+    r"[A-Za-z0-9._%+\-]+@users\.noreply\.github\.com\b|\bnoreply@github\.com\b"
+)
 ATTRIBUTION = {
     "co-author trailer": re.compile(
         r"^\s*co-authored-by:", re.IGNORECASE | re.MULTILINE
@@ -86,6 +95,8 @@ def scan_log(root: Path) -> list[str]:
     for sha in shas:
         header = git(root, "log", "-1", "--format=%an <%ae>%n%cn <%ce>", sha).decode()
         message = git(root, "log", "-1", "--format=%B", sha).decode()
+        header = GITHUB_ADDRESS.sub("", header)
+        message = GITHUB_ADDRESS.sub("", message)
         label = f"commit {sha[:10]}"
         found += scan_text(label + " author", header, allow_emails=False)
         found += scan_text(label, message, allow_emails=False)

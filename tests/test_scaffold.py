@@ -20,8 +20,12 @@ NOREPLY = "17837309+tomasnunes@users.noreply.github.com"
 USER_PATH = "/" + "Users/someone/x"
 EMAIL = "a" + "@" + "b.com"
 OTHER_EMAIL = "x" + "@" + "y.org"
+GITHUB_NOREPLY = "users.noreply.github.com"
+WEB_FLOW = "noreply" + "@" + "github.com"  # GitHub's committer for web-UI commits
+# Other GIT_* variables (GIT_DIR, GIT_INDEX_FILE, ...) are dropped, so that git in
+# the temporary repositories never acts on another repository.
 GIT_ENV = {
-    **os.environ,
+    **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
     "GIT_AUTHOR_NAME": "T",
     "GIT_AUTHOR_EMAIL": NOREPLY,
     "GIT_COMMITTER_NAME": "T",
@@ -33,11 +37,12 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def git(repo: Path, *args: str) -> None:
+def git(repo: Path, *args: str, **identity: str) -> None:
+    """Run git in ``repo``; ``identity`` overrides GIT_ENV's author or committer."""
     subprocess.run(
         ["git", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
         cwd=repo,
-        env=GIT_ENV,
+        env={**GIT_ENV, **identity},
         check=True,
         capture_output=True,
     )
@@ -57,6 +62,7 @@ def make_repo(root: Path, files: dict[str, str]) -> Path:
 def check(repo: Path, *flags: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--root", str(repo), *flags],
+        env=GIT_ENV,
         check=False,
         capture_output=True,
         text=True,
@@ -80,9 +86,19 @@ def test_privacy_check_flags_planted_path(tmp_path):
 
 
 def test_privacy_check_flags_other_forbidden_patterns(tmp_path):
-    for i, text in enumerate(["/private" + "/tmp/x", "-" + "Users" + "-tomas-x"]):
+    for i, text in enumerate(["/private" + "/tmp/x", "-" + "Users" + "-someone-x"]):
         repo = make_repo(tmp_path / f"r{i}", {"a.txt": text + "\n"})
         assert check(repo).returncode == 1
+
+
+def test_email_regex_ignores_version_pins(tmp_path):
+    pins = make_repo(tmp_path / "pins", {"a.txt": "react@18.3.1 pkg@1.2.3 X@w.T\n"})
+    assert check(pins).returncode == 0
+
+    address = "a" + "@" + "example.com"
+    result = check(make_repo(tmp_path / "email", {"a.txt": address + "\n"}))
+    assert result.returncode == 1
+    assert f"e-mail address {address}" in result.stdout
 
 
 def test_privacy_check_skips_binary_files(tmp_path):
@@ -142,15 +158,32 @@ def test_privacy_check_git_log(tmp_path, message, ok):
 
 def test_privacy_check_git_log_flags_author_email(tmp_path):
     repo = make_repo(tmp_path / "author", {"a.txt": "fine\n"})
-    env = {**GIT_ENV, "GIT_AUTHOR_EMAIL": OTHER_EMAIL}
-    subprocess.run(
-        ["git", "-c", "commit.gpgsign=false", "commit", "-q", "-m", "m"],
-        cwd=repo,
-        env=env,
-        check=True,
-        capture_output=True,
-    )
+    git(repo, "commit", "-q", "-m", "m", GIT_AUTHOR_EMAIL=OTHER_EMAIL)
     assert check(repo, "--git-log").returncode == 1
+
+
+@pytest.mark.parametrize(
+    "author, committer, ok",
+    [
+        ("123+someone" + "@" + GITHUB_NOREPLY, WEB_FLOW, True),
+        ("98765432+other-name" + "@" + GITHUB_NOREPLY, WEB_FLOW, True),
+        (OTHER_EMAIL, WEB_FLOW, False),
+        ("123+someone" + "@" + GITHUB_NOREPLY, OTHER_EMAIL, False),
+    ],
+)
+def test_git_log_accepts_github_noreply_and_web_flow(tmp_path, author, committer, ok):
+    repo = make_repo(tmp_path / "github", {"a.txt": "fine\n"})
+    git(
+        repo,
+        "commit",
+        "-q",
+        "-m",
+        "m",
+        GIT_AUTHOR_EMAIL=author,
+        GIT_COMMITTER_NAME="GitHub",
+        GIT_COMMITTER_EMAIL=committer,
+    )
+    assert (check(repo, "--git-log").returncode == 0) is ok
 
 
 def test_results_dir_override(monkeypatch, tmp_path):
