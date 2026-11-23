@@ -197,7 +197,10 @@ def main(results_dir: Path | None = None) -> None:
 
     loo = leave_one_out(estimator_2024, TREATED, donors_2024, fixed.w)
     loo = dict(sorted(loo.items(), key=lambda item: -fixed.w[item[0]]))
-    in_time = {y: in_time_placebo(Y, TREATED, donors_2024, y) for y in FAKE_YEARS}
+    in_time = {
+        y: in_time_placebo(Y, TREATED, donors_2024, y, fit_start=FIT_YEARS[0])
+        for y in FAKE_YEARS
+    }
 
     path = pd.DataFrame(
         {

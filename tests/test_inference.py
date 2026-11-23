@@ -13,12 +13,14 @@ import pytest
 from cbdc_scm import paths
 from cbdc_scm.scm import hexio
 from cbdc_scm.scm.inference import (
+    PlaceboTable,
     balanced_units,
     donor_pool_table,
     in_time_placebo,
     leave_one_out,
     oo_estimator,
     placebo_in_space,
+    rank_placebos,
     synth_r_estimator,
 )
 from cbdc_scm.scm.outcome_only import fit_outcome_only
@@ -77,8 +79,7 @@ def test_reproduces_r_placebo_ratios_from_r_weights():
     # Gaps at 1e-12 absolute; ratios divide by a pre-RMSPE as small as 0.06,
     # which amplifies gap error ~17x, so they are compared relatively.
     for u, f in R_RUNS.items():
-        donors = [c for c in units16 if c != u]
-        gap = estimator(u, donors).gap
+        gap = t.fits[u].gap
         np.testing.assert_allclose(gap, f["runs"]["All"]["gap"], rtol=0, atol=1e-12)
     expected = pd.Series({u: r_ratio(f) for u, f in R_RUNS.items()})
     assert sorted(t.ratios.index) == sorted(units16)
@@ -90,6 +91,13 @@ def test_reproduces_r_placebo_ratios_from_r_weights():
     assert t.ratios["VC"] == pytest.approx(5.38, abs=1e-2)
     poor_fit_out = t.excluding_poor_fit
     assert (poor_fit_out.rank, poor_fit_out.n) == (1, 9)
+
+
+def test_missing_r_v_names_the_unit():
+    estimator = synth_r_estimator(r_fixture_dataprep, {"BS": [1.0] * 9})
+
+    with pytest.raises(KeyError, match="VC"):
+        estimator("VC", [c for c in units16 if c != "VC"])
 
 
 def test_outcome_only_placebo_rank():
@@ -182,11 +190,58 @@ def test_interpolating_placebo_excluded():
     assert t.excluding_poor_fit.excluded == t.excluded
 
 
+def assert_same_table(table: PlaceboTable, other: PlaceboTable) -> None:
+    """Equal ratios, pre-MSPE, rank, n, p, floor and exclusions."""
+    pd.testing.assert_series_equal(table.ratios, other.ratios)
+    pd.testing.assert_series_equal(table.pre_mspe, other.pre_mspe)
+    fields = ("rank", "n", "p", "p_floor", "excluded")
+    assert [getattr(table, f) for f in fields] == [getattr(other, f) for f in fields]
+
+
+def test_placebo_table_exposes_fits_and_pre_mspe():
+    pre, post = range(2010, 2016), range(2016, 2021)  # AG and MS interpolate
+
+    t = placebo_in_space(oo_estimator(Y, pre, post), units16, "BS", pre, post)
+
+    assert list(t.fits) == units16 and list(t.pre_mspe.index) == units16
+    assert set(t.excluded) == {"AG", "MS"}
+    assert all(t.pre_mspe[u] == fit.pre_mspe for u, fit in t.fits.items())
+    ranked = rank_placebos({u: fit.gap for u, fit in t.fits.items()}, "BS", pre, post)
+    assert ranked.fits is None
+    assert_same_table(ranked, t)
+    assert_same_table(ranked.excluding_poor_fit, t.excluding_poor_fit)
+
+
+def test_treated_interpolating_raises():
+    pre, post = range(2010, 2016), range(2016, 2021)  # AG interpolates
+
+    with pytest.raises(ValueError, match="AG.*interpolates"):
+        placebo_in_space(oo_estimator(Y, pre, post), units16, "AG", pre, post)
+
+
+def test_mspe_does_not_skip_missing():
+    years = [2010, 2011, 2012, 2013]
+    gaps = {
+        "T": pd.Series([0.1, -0.1, 0.5, 0.6], index=years),
+        "A": pd.Series([0.2, -0.2, 0.3, np.nan], index=years),  # 2013 missing
+    }
+
+    t = rank_placebos(gaps, "T", range(2010, 2012), range(2012, 2014))
+
+    assert np.isnan(t.ratios["A"])  # not a ratio over 2012 alone
+
+
 def test_balanced_units_drops_brb_after_2022():
     panel = Y.reindex(range(2010, 2025))
     panel.loc[2024] = panel.loc[2023]
     panel.loc[[2023, 2024], "BB"] = np.nan  # BB ends 2022
+    panel.loc[2010, "AG"] = np.nan  # AG starts 2011
 
-    assert balanced_units(panel, 2010, 2024) == [u for u in units16 if u != "BB"]
-    assert balanced_units(panel, 2010, 2022) == units16
+    def without(*dropped):
+        return [u for u in units16 if u not in dropped]
+
+    assert balanced_units(panel, 2010, 2024) == without("AG", "BB")
+    assert balanced_units(panel, 2011, 2024) == without("BB")
+    assert balanced_units(panel, 2010, 2022) == without("AG")
+    assert balanced_units(panel, 2011, 2022) == units16
     assert balanced_units(Y, 2010, 2024) == []  # no unit has 2024 data

@@ -20,9 +20,14 @@ then ``dgecon``. A reciprocal condition number below machine epsilon raises
 (inside ``optimx``, the method that hit it fails).
 
 :func:`ipop_synth` is :func:`ipop` for the problem Synth always passes
-(``A = t(rep(1, J))``, ``b = 1``, ``l = 0``, ``u = 1``, ``r = 0``), with the
-length-1 dual quantities held as floats, so it has less overhead. Its
-``A %*% x`` is the left-to-right sum R's BLAS computes for a row of ones.
+(``A = t(rep(1, J))``, ``b = 1``, ``l = 0``, ``u = 1``, ``r = 0``). ``A %*% x``
+is accumulated column by column, as R's reference BLAS ``dgemv`` does; for
+Synth's row of ones that is the left-to-right sum, which numpy's ``A @ x``
+does not reproduce.
+
+A NaN duality gap raises ``FloatingPointError`` where R's
+``if (sigfig >= sigf)`` stops ("missing value where TRUE/FALSE needed"), so
+inside ``optimx`` the method fails, as in R.
 
 Results match R to about 1e-14 in W on the thesis and Basque fixtures, not bit
 for bit: LAPACK and BLAS round differently from R's reference builds, and the
@@ -36,8 +41,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.linalg.lapack import dgecon, dgesv
-
-from .rnum import r_sum
 
 _EPS = np.finfo(float).eps  # solve()'s default tol, .Machine$double.eps
 
@@ -67,11 +70,26 @@ def _solve(AP: np.ndarray, rhs: np.ndarray) -> np.ndarray:
 
 
 def _sigfig(primal_obj: float, dual_obj: float) -> float:
-    """``max(-log10(abs(primal.obj - dual.obj) / (abs(primal.obj) + 1)), 0)``."""
+    """``max(-log10(abs(primal.obj - dual.obj) / (abs(primal.obj) + 1)), 0)``.
+
+    Raises ``FloatingPointError`` when that is NaN (module docstring).
+    """
     diff = abs(primal_obj - dual_obj)
     if diff == 0.0:
         return math.inf  # R: -log10(0) is Inf
-    return max(-math.log10(diff / (abs(primal_obj) + 1.0)), 0.0)
+    sigfig = max(-math.log10(diff / (abs(primal_obj) + 1.0)), 0.0)
+    if math.isnan(sigfig):
+        raise FloatingPointError("ipop: the duality gap is NaN")
+    return sigfig
+
+
+def _dgemv(A: np.ndarray, x: np.ndarray) -> np.ndarray:
+    """``A %*% x`` as R's reference BLAS ``dgemv`` adds it up:
+    ``y = 0; for j: y += x[j] * A[:, j]``."""
+    y = np.zeros(A.shape[0])
+    for j in range(A.shape[1]):
+        y += x[j] * A[:, j]
+    return y
 
 
 def ipop(
@@ -127,7 +145,7 @@ def ipop(
     while counter < maxiter:
         counter += 1
         H_dot_x = H @ x
-        rho = b - A @ x + w
+        rho = b - _dgemv(A, x) + w
         nu = l - x + g
         tau = u - x - t
         alpha = r - w - p
@@ -240,136 +258,17 @@ def ipop(
 def ipop_synth(c, H, sigf=5, maxiter=1000, margin=5e-4, bound=10.0) -> np.ndarray:
     """:func:`ipop` with Synth's A, b, l, u and r; returns the primal x (W)."""
     H = np.asarray(H, dtype=float)
-    c = np.asarray(c, dtype=float).reshape(-1)
     n = H.shape[0]
-    l = np.zeros(n)
-    u = np.ones(n)
-    b = 1.0
-    r = 0.0
-
-    H_diag = np.diag(H).copy()
-    diag = np.arange(n)
-    AP = np.zeros((n + 1, n + 1))
-    AP[:n, :n] = -H
-    AP[diag, diag] = -(H_diag + 1.0)
-    AP[n, :n] = 1.0
-    AP[:n, n] = 1.0
-    AP[n, n] = 1.0
-    rhs = np.empty(n + 1)
-    rhs[:n] = c
-    rhs[n] = b
-    s_tmp = _solve(AP, rhs)
-    x = s_tmp[:n]
-    y = float(s_tmp[n])
-
-    g = np.maximum(np.abs(x - l), bound)
-    z = np.maximum(np.abs(x), bound)
-    t = np.maximum(np.abs(u - x), bound)
-    s = np.maximum(np.abs(x), bound)
-    v = max(abs(y), bound)
-    w = max(abs(y), bound)
-    p = max(abs(r - w), bound)
-    q = max(abs(y), bound)
-    mu = (z @ g + v * w + s @ t + p * q) / (2 * (1 + n))
-
-    counter = 0
-    while counter < maxiter:
-        counter += 1
-        H_dot_x = H @ x
-        rho = b - r_sum(x) + w  # A %*% x: R's dgemv adds 1 * x[j] left to right
-        nu = l - x + g
-        tau = u - x - t
-        alpha = r - w - p
-        sigma = c - y - z + s + H_dot_x
-        beta = y + q - v
-        gamma_z = -z
-        gamma_w = -w
-        gamma_s = -s
-        gamma_q = -q
-        x_dot_H_dot_x = x @ H_dot_x
-        primal_obj = c @ x + 0.5 * x_dot_H_dot_x
-        dual_obj = b * y - 0.5 * x_dot_H_dot_x + l @ z - u @ s - r * q
-        if _sigfig(primal_obj, dual_obj) >= sigf:
-            break
-
-        # Predictor step.
-        hat_beta = beta - v * gamma_w / w
-        hat_alpha = alpha - p * gamma_q / q
-        hat_nu = nu + g * gamma_z / z
-        hat_tau = tau - t * gamma_s / s
-        d = z / g + s / t
-        e = 1.0 / (v / w + q / p)
-        AP[diag, diag] = -(H_diag + d)
-        AP[n, n] = e
-        rhs[:n] = sigma - z * hat_nu / g - s * hat_tau / t
-        rhs[n] = rho - e * (hat_beta - q * hat_alpha / p)
-        s1_tmp = _solve(AP, rhs)
-        delta_x = s1_tmp[:n]
-        delta_y = s1_tmp[n]
-        delta_w = -e * (hat_beta - q * hat_alpha / p + delta_y)
-        delta_s = s * (delta_x - hat_tau) / t
-        delta_z = z * (hat_nu - delta_x) / g
-        delta_q = q * (delta_w - hat_alpha) / p
-        delta_v = v * (gamma_w - delta_w) / w
-        delta_p = p * (gamma_q - delta_q) / q
-        delta_g = g * (gamma_z - delta_z) / z
-        delta_t = t * (gamma_s - delta_s) / s
-        alfa = -(1 - margin) / min(
-            np.min(delta_g / g),
-            delta_w / w,
-            np.min(delta_t / t),
-            delta_p / p,
-            np.min(delta_z / z),
-            delta_v / v,
-            np.min(delta_s / s),
-            delta_q / q,
-            -1.0,
-        )
-        ratio = (alfa - 1) / (alfa + 10)
-        newmu = mu * (ratio * ratio)
-
-        # Corrector step.
-        gamma_z = mu / g - z - delta_z * delta_g / g
-        gamma_w = mu / v - w - delta_w * delta_v / v
-        gamma_s = mu / t - s - delta_s * delta_t / t
-        gamma_q = mu / p - q - delta_q * delta_p / p
-        hat_beta = beta - v * gamma_w / w
-        hat_alpha = alpha - p * gamma_q / q
-        hat_nu = nu + g * gamma_z / z
-        hat_tau = tau - t * gamma_s / s
-        rhs[:n] = sigma - z * hat_nu / g - s * hat_tau / t
-        rhs[n] = rho - e * (hat_beta - q * hat_alpha / p)
-        s1_tmp = _solve(AP, rhs)
-        delta_x = s1_tmp[:n]
-        delta_y = s1_tmp[n]
-        delta_w = -e * (hat_beta - q * hat_alpha / p + delta_y)
-        delta_s = s * (delta_x - hat_tau) / t
-        delta_z = z * (hat_nu - delta_x) / g
-        delta_q = q * (delta_w - hat_alpha) / p
-        delta_v = v * (gamma_w - delta_w) / w
-        delta_p = p * (gamma_q - delta_q) / q
-        delta_g = g * (gamma_z - delta_z) / z
-        delta_t = t * (gamma_s - delta_s) / s
-        alfa = -(1 - margin) / min(
-            np.min(delta_g / g),
-            delta_w / w,
-            np.min(delta_t / t),
-            delta_p / p,
-            np.min(delta_z / z),
-            delta_v / v,
-            np.min(delta_s / s),
-            delta_q / q,
-            -1.0,
-        )
-        x = x + delta_x * alfa
-        g = g + delta_g * alfa
-        w = w + delta_w * alfa
-        t = t + delta_t * alfa
-        p = p + delta_p * alfa
-        y = y + delta_y * alfa
-        z = z + delta_z * alfa
-        v = v + delta_v * alfa
-        s = s + delta_s * alfa
-        q = q + delta_q * alfa
-        mu = newmu
-    return x
+    return ipop(
+        c,
+        H,
+        np.ones((1, n)),
+        1.0,
+        np.zeros(n),
+        np.ones(n),
+        0.0,
+        sigf=sigf,
+        maxiter=maxiter,
+        margin=margin,
+        bound=bound,
+    ).primal

@@ -60,3 +60,16 @@ def test_singular_raises():
         ipop(c, H, **synth_arguments(J))
     with pytest.raises(np.linalg.LinAlgError, match="computationally singular"):
         ipop_synth(c, H)
+
+
+def test_nan_duality_gap_raises():
+    # R's `if (sigfig >= sigf)` stops on a NaN gap ("missing value where
+    # TRUE/FALSE needed"), so optimx records the method as failed (badval)
+    # instead of running maxiter iterations of NaN.
+    J = 3
+    c = np.array([np.nan, 0.0, 0.0])
+
+    with pytest.raises(FloatingPointError, match="NaN"):
+        ipop(c, np.eye(J), **synth_arguments(J))
+    with pytest.raises(FloatingPointError, match="NaN"):
+        ipop_synth(c, np.eye(J))

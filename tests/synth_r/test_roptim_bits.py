@@ -38,3 +38,10 @@ def test_optim_bitwise_rosenbrock(n):
         assert r.fevals == expected["fevals"]
         assert r.gevals == expected["gevals"]
         assert r.convcode == expected["convergence"]
+
+
+@pytest.mark.parametrize("method", ["Nelder-Mead", "BFGS"])
+def test_non_finite_parameter_raises(method):
+    # R's fminfn stops before calling fn; optimx then records badval.
+    with pytest.raises(FloatingPointError, match="non-finite value supplied by optim"):
+        optim([np.inf, 0.0], lambda p: 1.0, method)

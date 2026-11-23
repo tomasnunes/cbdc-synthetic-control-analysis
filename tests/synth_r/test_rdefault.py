@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """``synth(optimizer="R-default")`` retraces Synth's default V search.
 
-Exactness is asserted only where Nelder-Mead decides the search: BFGS's line
-search amplifies the last bits that the BLAS build leaves in fn.V, so which
-BFGS runs land on R's point depends on the machine.
+The port's Nelder-Mead runs are held to R's on every machine. A full search is
+held to R's W only when Nelder-Mead wins it on this machine: BFGS's line search
+amplifies the last bits that the BLAS build leaves in fn.V, so where a BFGS run
+ends, and whether it beats Nelder-Mead, depends on the machine.
 """
 
 from __future__ import annotations
@@ -15,7 +16,17 @@ import pytest
 
 from cbdc_scm import paths
 from cbdc_scm.scm import hexio
-from cbdc_scm.scm.synth_r.synth import SynthResult, synth
+from cbdc_scm.scm.synth_r.roptim import optim
+from cbdc_scm.scm.synth_r.scaling import scale_predictors
+from cbdc_scm.scm.synth_r.synth import (
+    BFGS_WARNING,
+    SynthResult,
+    fn_v,
+    normalize_v,
+    regression_start,
+    solve_w,
+    synth,
+)
 
 MATRICES = ("X1", "X0", "Z1", "Z0", "Y1plot", "Y0plot")
 
@@ -61,7 +72,40 @@ def test_thesis_default_optim_exact():
 
 
 @pytest.mark.parametrize("case", ["prop99", "germany_main"])
+def test_rdefault_nelder_mead_runs(case):
+    # Nelder-Mead decides both searches in R's record, and its runs, unlike the
+    # BFGS runs, hold under 1-ulp LAPACK noise.
+    fixture = load(case)
+    run = fixture["runs"]["default"]
+    ipop = fixture["spec"]["ipop"] or {}
+    X0s, X1s = scale_predictors(fixture["X0"], fixture["X1"])
+    Z0, Z1 = fixture["Z0"], fixture["Z1"].reshape(-1)
+
+    def fn(v):
+        return fn_v(v, X0s, X1s, Z0, Z1, **ipop)
+
+    k = X0s.shape[0]
+    starts = {
+        "equal_weights": np.full(k, 1.0 / k),
+        "regression": regression_start(X0s, X1s, Z0, Z1),
+    }
+    runs = {label: optim(start, fn, "Nelder-Mead") for label, start in starts.items()}
+
+    for label, nm in runs.items():
+        table = run["optimx"][label]
+        r_value = table["value"][table["method"].index("Nelder-Mead")]
+        assert abs(nm.value - r_value) <= 1e-7 * r_value, label
+    best = min(runs.values(), key=lambda nm: nm.value)
+    W = solve_w(normalize_v(best.par), X0s, X1s, **ipop)
+    assert np.max(np.abs(W - run["solution_w"])) <= 1e-10
+
+
+@pytest.mark.parametrize("case", ["prop99", "germany_main"])
 def test_rdefault_published_cases(case):
+    r = run_rdefault(case)
+    if r.method != "Nelder-Mead":
+        assert BFGS_WARNING in r.warnings
+        pytest.xfail("BFGS-decided on this BLAS")
     assert_matches_r_levels(case, "default")
 
 

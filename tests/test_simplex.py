@@ -11,7 +11,9 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 from scipy.optimize import minimize
 
-from cbdc_scm import paths
+from cbdc_scm import paths, specs
+from cbdc_scm.scm import simplex
+from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.simplex import gap_interval, simplex_lsq, uniqueness_ranges
 
 FIT_YEARS = slice(2010, 2020)
@@ -128,3 +130,84 @@ def test_uniqueness_ranges_collapse_on_thesis(thesis):
     assert ranges.shape == (15, 2)
     assert np.all(ranges[:, 1] - ranges[:, 0] <= 1e-7)  # observed max 2.08e-8
     assert np.all(ranges[:, 0] <= f.w + 1e-9) and np.all(f.w <= ranges[:, 1] + 1e-9)
+
+
+def test_duplicate_donor_not_certified_on_level_data():
+    # GDP per capita, up to about 3.8e4: the copy's multiplier is rounding noise
+    # of about eps * max|B'B|, far above an unscaled 1e-10.
+    case = specs.load()["germany_main"]
+    data = pd.read_csv(paths.REPO / case.data)
+    Y = data.pivot(
+        index=case.time_variable, columns=case.unit_variable, values=case.dependent
+    )
+    fit_years = case.optimize
+    post_years = [y for y in case.plot if y > max(fit_years)]
+    base = fit_outcome_only(Y, case.treated, case.controls, fit_years, post_years)
+    Y = Y.assign(copy=Y[base.w.idxmax()])
+    Y.loc[post_years, "copy"] += 1000.0  # an exact copy in the fit years only
+    donors = [*case.controls, "copy"]
+
+    r = fit_outcome_only(Y, case.treated, donors, fit_years, post_years)
+
+    assert not r.fit.certified_unique
+    assert r.gap_interval is not None
+
+
+@pytest.mark.parametrize("start", ["vertex", "uniform"])
+def test_active_set_from_a_bad_start(thesis, monkeypatch, start):
+    # NNLS already lands on the optimum, so only a bad start makes the active
+    # set release, block and stop on its own.
+    B, a, _ = thesis
+    rng = np.random.default_rng(0)
+    problems = [(B, a)] + [
+        (rng.uniform(-1, 1, (k, J)), rng.uniform(-1, 1, k))
+        for k, J in [(3, 8), (6, 12), (10, 20), (12, 5)]
+    ]
+    # An exact fit with an optimal weight of 1e-4: the last release is on a
+    # multiplier of about 1e-4, so a loose release tolerance stops short.
+    B_tiny = rng.uniform(-1, 1, (6, 12))
+    problems.append((B_tiny, B_tiny[:, [3, 7, 9]] @ [0.6, 0.4 - 1e-4, 1e-4]))
+    expected = [simplex_lsq(B, a).objective for B, a in problems]
+
+    def bad_start(B, a):
+        J = B.shape[1]
+        if start == "uniform":
+            return np.full(J, 1.0 / J)
+        return np.eye(J)[0]  # a vertex off the thesis support
+
+    monkeypatch.setattr(simplex, "_nnls_start", bad_start)
+    for (B, a), objective in zip(problems, expected, strict=True):
+        f = simplex_lsq(B, a)
+
+        assert f.objective == pytest.approx(objective, abs=1e-12)
+        assert max(f.kkt[name] for name in KKT_RESIDUALS) <= 1e-10
+
+
+def test_rank_condition_blocks_certificate(monkeypatch):
+    # Columns 0 and 1 are equal. Started with the weight split between them,
+    # the solver keeps the split: the support is rank-deficient although the
+    # zero weight's multiplier is strictly positive (4).
+    B = np.array([[1.0, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    a = np.array([2.0, -1.0])
+    monkeypatch.setattr(simplex, "_nnls_start", lambda B, a: np.array([0.5, 0.5, 0]))
+
+    f = simplex_lsq(B, a)
+
+    assert list(f.support) == [0, 1]
+    assert f.kkt["min_inactive_multiplier"] == pytest.approx(4.0)
+    assert not f.certified_unique
+    assert f.w_range is not None
+
+
+def test_lp_collapse_certifies():
+    # w = (.5, .5, 0) is the only minimiser, but the fit is exact, so every
+    # multiplier is 0: the algebraic certificate fails and the LP ranges decide.
+    B = np.array([[1.0, -1.0, 0.0], [0.0, 0.0, 1.0]])
+    a = np.zeros(2)
+
+    f = simplex_lsq(B, a)
+
+    np.testing.assert_allclose(f.w, [0.5, 0.5, 0.0], rtol=0, atol=1e-12)
+    assert f.kkt["min_inactive_multiplier"] == pytest.approx(0.0, abs=1e-12)
+    assert f.w_range is not None
+    assert f.certified_unique

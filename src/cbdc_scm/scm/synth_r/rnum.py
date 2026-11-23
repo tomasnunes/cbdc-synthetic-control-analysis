@@ -187,8 +187,11 @@ def r_mean(x: Iterable[float]) -> float:
 
 
 def r_var(x: Iterable[float]) -> float:
-    """``var(x)`` of a complete numeric vector, bit for bit."""
+    """``var(x)`` of a complete numeric vector, bit for bit; NaN (R's NA) for
+    fewer than 2 values."""
     values = [float(v) for v in x]
+    if len(values) < 2:
+        return math.nan
     m = r_mean(values)
     s = 0.0
     for v in values:

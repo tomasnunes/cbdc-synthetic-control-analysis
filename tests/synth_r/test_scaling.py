@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+import math
 import re
 
 import pytest
 
 from cbdc_scm import paths
 from cbdc_scm.scm import hexio
+from cbdc_scm.scm.synth_r.rnum import r_var
 from cbdc_scm.scm.synth_r.scaling import scale_predictors
 
 # synth()'s error for a predictor that is constant across the controls.
@@ -41,3 +43,9 @@ def test_zero_variance_raises():
     X0[2, :] = 0.5  # constant across the controls; X1[2] still differs, as in R
     with pytest.raises(ValueError, match=re.escape(R_ZERO_VARIANCE)):
         scale_predictors(X0, fixture["X1"])
+
+
+def test_r_var_of_fewer_than_two_values_is_nan():
+    # R's var() of one value is NA (a one-control scale_predictors call).
+    assert math.isnan(r_var([0.5]))
+    assert math.isnan(r_var([]))

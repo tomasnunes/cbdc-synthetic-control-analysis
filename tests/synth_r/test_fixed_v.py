@@ -10,6 +10,7 @@ import pytest
 
 from cbdc_scm import paths
 from cbdc_scm.scm import hexio
+from cbdc_scm.scm.synth_r.dataprep import DataPrep
 from cbdc_scm.scm.synth_r.synth import normalize_v, synth
 
 # (case, run label). germany_train uses ADH's ipop settings from its spec; every
@@ -65,6 +66,7 @@ def test_fixed_v_matches_r(case, label):
     d_w = np.max(np.abs(r.solution_w - run["solution_w"]))
     d_loss_v = abs(r.loss_v - run["loss_v"])
     d_gap = np.max(np.abs(r.gap - run["gap"]))
+    assert abs(r.loss_w - run["loss_w"]) <= 1e-12 * max(1, run["loss_w"])
     if case in LEVEL_CASES:
         assert d_w <= 1e-10
         assert d_loss_v <= 1e-10 * run["loss_v"]
@@ -73,6 +75,29 @@ def test_fixed_v_matches_r(case, label):
         assert d_w <= 1e-12
         assert d_loss_v <= 1e-12 * max(1, run["loss_v"])
         assert d_gap <= 1e-12
+
+
+def test_dataprep_argument_matches_keywords():
+    fixture = load("thesis_main")
+    v = fixture["runs"]["All"]["solution_v"]
+    dp = DataPrep(
+        **matrices(fixture),
+        predictor_names=fixture["predictor_names"],
+        treated_id=fixture["treated_id"],
+        control_ids=fixture["control_ids"],
+        optimize_years=fixture["optimize_years"],
+        plot_years=fixture["plot_years"],
+    )
+
+    by_dp = synth(dp, custom_v=v)
+    by_kw = synth(**matrices(fixture), custom_v=v)
+
+    for name in ("solution_w", "solution_v", "synthetic", "gap"):
+        assert getattr(by_dp, name).tobytes() == getattr(by_kw, name).tobytes()
+    assert (by_dp.loss_v, by_dp.loss_w) == (by_kw.loss_v, by_kw.loss_w)
+    assert by_dp.predictor_names == fixture["predictor_names"]
+    assert by_dp.control_ids == fixture["control_ids"]
+    assert by_dp.plot_years == fixture["plot_years"]
 
 
 def test_v_normalisation_sequential_sum():

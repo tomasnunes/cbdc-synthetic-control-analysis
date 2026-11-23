@@ -143,7 +143,16 @@ appear in the committed manifest.
   singular `solve()`: the reciprocal condition number is 1.88e-16, just under
   the threshold of 2.22e-16 (machine epsilon). Another LAPACK, such as OpenBLAS
   on Linux, may land above the threshold; that BFGS run would then go ahead and
-  could decide the search, and the test would fail.
+  could decide the search, and the test would xfail ("BFGS-decided on this
+  BLAS"). `test_rdefault_nelder_mead_runs[prop99]` still holds the Nelder-Mead
+  runs to R's.
+- germany_main's R-default search (`test_rdefault_published_cases[germany_main]`)
+  is decided by Nelder-Mead from the regression start (7864.8) on the record
+  machine, but its equal-weights BFGS run follows rounding noise: under 1-ulp
+  LAPACK noise it ends anywhere from 5.2e3 to 1.04e4. Where it ends below
+  7864.8, BFGS decides the search and the test xfails, as for prop99;
+  `test_rdefault_nelder_mead_runs[germany_main]` still holds the Nelder-Mead
+  runs to R's.
 - The two R-default divergence sentinels, `test_basque_rdefault_matches_r` and
   `test_germany_train_rdefault_matches_r`, are non-strict xfails whose BFGS
   paths depend on the BLAS build. On another machine either may pass (XPASS)

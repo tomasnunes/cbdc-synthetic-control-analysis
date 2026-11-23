@@ -325,16 +325,25 @@ def optim(
 ) -> OptimResult:
     """``stats::optim(par, fn, method = method)`` with default control and no gradient.
 
-    ``maxit`` defaults to optim's 500 for Nelder-Mead and 100 for BFGS.
+    ``maxit`` defaults to optim's 500 for Nelder-Mead and 100 for BFGS. As in
+    R's ``fminfn``, ``fn`` is never called at a non-finite parameter:
+    ``FloatingPointError`` is raised instead.
     """
     par = np.array(par, dtype=float)
+
+    def fminfn(p):
+        if not np.all(np.isfinite(p)):
+            raise FloatingPointError("non-finite value supplied by optim")
+        return fn(p)
+
     if method == "Nelder-Mead":
-        X, Fmin, fail, fncount = nmmin(fn, par, maxit=500 if maxit is None else maxit)
+        nm_maxit = 500 if maxit is None else maxit
+        X, Fmin, fail, fncount = nmmin(fminfn, par, maxit=nm_maxit)
         return OptimResult(method, X, float(Fmin), fncount, None, fail)
     if method == "BFGS":
         b, Fmin, fail, fncount, grcount = vmmin(
-            fn,
-            lambda p: numgrad(fn, p, ndeps),
+            fminfn,
+            lambda p: numgrad(fminfn, p, ndeps),
             par,
             maxit=100 if maxit is None else maxit,
         )

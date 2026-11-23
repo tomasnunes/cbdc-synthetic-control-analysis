@@ -30,12 +30,18 @@ the bound multipliers ``mu = g + nu 1`` (exact at an optimum, where ``w'mu = 0``
 - ``min_inactive_multiplier``: the smallest ``mu_j`` over the zero weights
   (``inf`` when no weight is zero).
 
+The residuals are absolute: they scale with the outcome squared, so a fit on
+level data (the Germany case, GDP per capita) shows a stationarity of about
+6e-7 at the exact optimum, where the thesis fits show about 1e-15.
+
 Uniqueness
 ----------
 The fit ``B w*`` is the same at every optimum, so the optimal set is
 ``{w in simplex : B w = B w*}``. It is the single point ``w*`` when, with ``S``
 the support, ``[B_S; 1']`` has full column rank and every zero weight has a
-multiplier above ``1e-10`` (strict complementarity). For feasible ``w``,
+multiplier above ``1e-10 * max(1, max|B'B|, max|B'a|)`` (strict
+complementarity; the scale keeps rounding noise in a zero multiplier, about
+``eps * max|B'B|``, from passing for a strict one). For feasible ``w``,
 ``f(w) >= f(w*) + g'(w - w*) = f(w*) + mu'w``; at another optimum ``mu'w = 0``,
 so ``w`` is zero off ``S``, and ``[B_S; 1'](w_S - w*_S) = 0`` forces ``w = w*``.
 
@@ -57,7 +63,8 @@ from scipy.optimize import linprog, nnls
 __all__ = ["SimplexFit", "gap_interval", "simplex_lsq", "uniqueness_ranges"]
 
 STRICT_MULTIPLIER = 1e-10
-"""A zero weight's multiplier must exceed this for the algebraic certificate."""
+"""A zero weight's multiplier must exceed this, times the problem's scale
+``max(1, max|B'B|, max|B'a|)``, for the algebraic certificate."""
 
 COLLAPSED_WIDTH = 1e-7
 """An LP range at most this wide counts as a single point."""
@@ -70,6 +77,9 @@ _HIGHS_OPTIONS = {
 
 # A face step this small (in weight units) means the current point is the face minimum.
 _ZERO_STEP = 1e-13
+
+# A blocking step this short right after a release means the release was rounding noise.
+_ZERO_BLOCKING_STEP = 1e-15
 
 
 @dataclass(frozen=True)
@@ -103,7 +113,9 @@ def simplex_lsq(B, a, tol: float = 1e-11) -> SimplexFit:
     """
     B = np.asarray(B, dtype=float)
     a = np.asarray(a, dtype=float).reshape(-1)
-    w = _active_set(B.T @ B, -(B.T @ a), _nnls_start(B, a), tol)
+    G, g = B.T @ B, -(B.T @ a)
+    scale = max(1.0, float(np.abs(G).max()), float(np.abs(g).max()))
+    w = _active_set(G, g, _nnls_start(B, a), tol * scale)
     w = np.maximum(w, 0.0)
     w /= w.sum()
 
@@ -112,7 +124,7 @@ def simplex_lsq(B, a, tol: float = 1e-11) -> SimplexFit:
     face = np.vstack([B[:, support], np.ones(support.size)])
     certified = bool(
         np.linalg.matrix_rank(face) == support.size
-        and kkt["min_inactive_multiplier"] > STRICT_MULTIPLIER
+        and kkt["min_inactive_multiplier"] > STRICT_MULTIPLIER * scale
     )
     w_range = None
     if not certified:
@@ -190,10 +202,12 @@ def _nnls_start(B, a):
     return w
 
 
-def _active_set(G, g, w, tol):
-    """Primal active set for ``min 1/2 w'G w + g'w`` over the simplex, from ``w``."""
+def _active_set(G, g, w, release):
+    """Primal active set for ``min 1/2 w'G w + g'w`` over the simplex, from ``w``.
+
+    A zero weight is freed while its multiplier is below ``-release``.
+    """
     J = w.size
-    scale = max(1.0, float(np.abs(G).max()), float(np.abs(g).max()))
     free = w > 0
     w = w.copy()
     released = -1
@@ -210,7 +224,7 @@ def _active_set(G, g, w, tol):
                 if ratios[j] < 1.0:
                     alpha = max(float(ratios[j]), 0.0)
                     block = int(F[np.flatnonzero(neg)[j]])
-            if block >= 0 and block == released and alpha <= 1e-15:
+            if block >= 0 and block == released and alpha <= _ZERO_BLOCKING_STEP:
                 free[block] = False
                 return w
             w[F] += alpha * p
@@ -224,7 +238,7 @@ def _active_set(G, g, w, tol):
         mu = r - np.mean(r[F])  # bound multipliers (half-gradient scale)
         mu[free] = np.inf
         i = int(np.argmin(mu))
-        if mu[i] >= -tol * scale:
+        if mu[i] >= -release:
             return w
         free[i] = True
         released = i

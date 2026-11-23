@@ -163,7 +163,10 @@ def main(results_dir: Path | None = None) -> None:
     loo = dict(sorted(loo.items(), key=lambda item: -main_fit.w[item[0]]))
     # demean="fit": the window is demeaned over its own years, 2014-2020.
     window = fit_outcome_only(Y, TREATED, donors, WINDOW_YEARS, POST_YEARS)
-    in_time = {year: in_time_placebo(Y, TREATED, donors, year) for year in FAKE_YEARS}
+    in_time = {
+        year: in_time_placebo(Y, TREATED, donors, year, fit_start=FIT_YEARS[0])
+        for year in FAKE_YEARS
+    }
     pools = donor_pool_table(Y, TREATED, donor_pools(donors), FIT_YEARS, POST_YEARS)
 
     gaps = pd.DataFrame(

@@ -14,6 +14,7 @@ from hypothesis import strategies as st
 from hypothesis.extra.numpy import arrays
 
 from cbdc_scm import paths
+from cbdc_scm.data.panel import outcome_matrix
 from cbdc_scm.scm.outcome_only import demean, fit_outcome_only
 
 FIT_YEARS = range(2010, 2021)
@@ -126,6 +127,22 @@ def test_demeaning_over_post_years_rejected():
         )
 
 
+def test_unknown_demean_string_raises():
+    with pytest.raises(ValueError, match="'fit', 'none'"):
+        fit_outcome_only(Y, "BS", donors15, FIT_YEARS, POST_YEARS, demean="full")
+
+
+def test_missing_post_value_raises():
+    # The committed panel: Barbados has no data after 2022. pandas would skip
+    # the missing years and give a ratio over 2021-2022 alone.
+    panel = pd.read_csv(paths.REPO / "data" / "processed" / "panel.csv")
+
+    with pytest.raises(ValueError, match=r"'BB': \[2023, 2024\].*balanced_units"):
+        fit_outcome_only(
+            outcome_matrix(panel), "BS", donors15, FIT_YEARS, range(2021, 2025)
+        )
+
+
 def test_interpolation_flag():
     early, later = range(2010, 2016), range(2016, 2021)  # T0 = 6 < J = 15
 
@@ -139,9 +156,8 @@ def test_interpolation_flag():
 
 def test_gap_interval_when_weights_not_unique():
     Y2 = Y.assign(KN2=Y["KN"])
-    Y2.loc[list(POST_YEARS), "KN2"] += (
-        1.0  # a copy of KN in the fit years, shifted after
-    )
+    # A copy of KN in the fit years, shifted after.
+    Y2.loc[list(POST_YEARS), "KN2"] += 1.0
 
     r = fit_outcome_only(Y2, "BS", [*donors15, "KN2"], FIT_YEARS, POST_YEARS)
 

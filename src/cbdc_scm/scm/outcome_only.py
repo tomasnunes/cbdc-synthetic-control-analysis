@@ -21,6 +21,7 @@ set (Abadie & L'Hour 2021).
 from __future__ import annotations
 
 import math
+from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Literal
 
@@ -50,8 +51,8 @@ class OutcomeOnlyResult:
     - ``interpolation``: pre-period RMSPE ``<= 1e-6``.
     """
 
-    treated: str
-    donors: list[str]
+    treated: Hashable
+    donors: list
     w: pd.Series
     synthetic: pd.Series
     gap: pd.Series
@@ -62,7 +63,7 @@ class OutcomeOnlyResult:
     interpolation: bool
 
 
-def demean(Y: pd.DataFrame, years: range) -> pd.DataFrame:
+def demean(Y: pd.DataFrame, years: Sequence[int]) -> pd.DataFrame:
     """Subtract each column's mean over ``years`` from every row.
 
     Columns are units and the index is years.
@@ -75,24 +76,39 @@ _demean = demean  # fit_outcome_only's ``demean`` argument shadows the function
 
 def fit_outcome_only(
     Y_raw: pd.DataFrame,
-    treated: str,
-    donors: list[str],
-    fit_years: range,
-    post_years: range,
-    demean: range | Literal["fit", "none"] = "fit",
+    treated: Hashable,
+    donors: Sequence[Hashable],
+    fit_years: Sequence[int],
+    post_years: Sequence[int],
+    demean: Sequence[int] | Literal["fit", "none"] = "fit",
 ) -> OutcomeOnlyResult:
     """Fit the outcome-only synthetic control of ``treated`` on ``donors``.
 
     ``Y_raw`` is years x units. ``demean="fit"`` demeans over ``fit_years``, a
-    ``range`` demeans over those years and ``"none"`` fits the levels (plain
-    SC). Raises ``ValueError`` if the demeaning window includes a post year.
+    sequence of years demeans over those years and ``"none"`` fits the levels
+    (plain SC). Raises ``ValueError`` if an outcome of ``treated`` or a donor is
+    missing in a fit or post year (pandas would skip it), or if the demeaning
+    window includes a post year.
     """
+    donors = list(donors)
+    pre, post = list(fit_years), list(post_years)
+    observed = Y_raw.loc[pre + post, [treated, *donors]]
+    missing = {
+        unit: column.index[column.isna()].tolist()
+        for unit, column in observed.items()
+        if column.isna().any()
+    }
+    if missing:
+        raise ValueError(
+            f"missing outcomes (unit: years): {missing}; keep the units with data "
+            "in every fit and post year (cbdc_scm.scm.inference.balanced_units)"
+        )
+    if isinstance(demean, str) and demean not in ("fit", "none"):
+        raise ValueError(f"demean must be 'fit', 'none' or years, not {demean!r}")
     window = fit_years if demean == "fit" else None if demean == "none" else demean
     if window is not None and set(window) & set(post_years):
         raise ValueError(f"demeaning window {window} includes post years {post_years}")
     Y = Y_raw if window is None else _demean(Y_raw, window)
-    donors = list(donors)
-    pre, post = list(fit_years), list(post_years)
 
     B = Y.loc[pre, donors].to_numpy()
     fit = simplex_lsq(B, Y.loc[pre, treated].to_numpy())
