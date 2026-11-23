@@ -173,6 +173,23 @@ def test_citation_cff_valid():
     assert "type: thesis" in cff.read_text(encoding="utf-8")
 
 
+def test_bridge_revisions_named():
+    """The bridge check names every unit whose 2023 interest rate is revised,
+    and the revised deposit rates (the lead's outcome) fall on zero-weight donors."""
+    bridge = table("update/bridge.csv")
+    rates = bridge["variable"].isin(["FIDR_PA", "FILR_PA", "FISR_PA", "FITB_PA"])
+    revised = bridge[rates & bridge["flag"].str.contains("revised_2023", na=False)]
+    panel = pd.read_csv(REPO / "data" / "processed" / "panel.csv")
+    country = panel.groupby("code")["country"].first()
+    bridge_check = " ".join(section(text(DOCS / "data.md"), "The bridge check").split())
+    for code in revised["code"].unique():
+        assert country[code] in bridge_check, country[code]
+
+    weight = table("thesis-corrected/weights.csv").set_index("unit")["weight"]
+    deposit = revised.loc[revised["variable"] == "FIDR_PA", "code"]
+    assert (weight[deposit] == 0).all()
+
+
 def test_pdf_metadata():
     data_md = text(DOCS / "data.md")
     for name, (title, pages) in PDFS.items():

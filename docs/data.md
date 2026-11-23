@@ -131,9 +131,14 @@ and thesis year. `diff` is rebuilt minus thesis, and `flag` names any of:
 | `partial_year` | the rebuilt value has fewer than 12 monthly observations |
 
 - The deposit, lending, savings and T-bill rates equal the thesis CSV to
-  within 5e-14 for every unit over 2010-2022. 2023 has small revisions, none in
-  a donor with positive weight, and the outcome-only fit on the rebuilt
-  2010-2020 data gives the thesis weights to within 4e-14.
+  within 5e-14 for every unit over 2010-2022, apart from the
+  `placeholder_0_in_thesis` cells. 2023 has small revisions: the deposit rate
+  of Antigua and Barbuda and Saint Lucia; the lending rate of those two, Saint
+  Vincent and the Grenadines, Montserrat and Anguilla; Antigua and Barbuda's
+  savings rate; and Trinidad and Tobago's T-bill rate. The lead uses only the
+  deposit rate, and Antigua and Barbuda and Saint Lucia have no weight in it,
+  so its 2023 gap is unchanged on the rebuilt data. The outcome-only fit on the
+  rebuilt 2010-2020 data gives the thesis weights to within 4e-14.
 - `FM2_NGDP` cannot be reproduced from the current WDI: 41 of 177 values match,
   with revisions of up to 23 pp. It matters only for the covariates-in-levels
   robustness row.
