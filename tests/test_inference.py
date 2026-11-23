@@ -25,14 +25,13 @@ from cbdc_scm.scm.inference import (
 )
 from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.synth_r.dataprep import DataPrep
+from cbdc_scm.thesis import ECCU, FIT_YEARS, JAMDEX, POST_YEARS, outcomes
 
-PRE, POST = range(2010, 2021), range(2021, 2024)
+PRE, POST = FIT_YEARS, POST_YEARS
 
-THESIS = pd.read_csv(paths.THESIS_CSV)
-Y = THESIS.pivot(index="year", columns="country", values="FIDR_PA")  # Y_raw
+Y = outcomes(pd.read_csv(paths.THESIS_CSV))  # Y_raw
 units16 = list(Y.columns)
 donors15 = [c for c in units16 if c != "BS"]
-ECCU = ["AG", "DM", "GD", "KN", "VC", "LC", "MS", "AI"]
 
 # R's as-published runs (label "All"): the main fit and the 15 placebos, by unit.
 R_RUNS = {
@@ -137,7 +136,7 @@ def test_donor_pool_table():
     pools = {
         "all15": donors15,
         "noDCash": no_dcash,
-        "noDCash_noJAMDEX": [c for c in no_dcash if c != "JM"],
+        "noDCash_noJAMDEX": [c for c in no_dcash if c not in JAMDEX],
         "pegOnly": peg,
         "pegTT": [*peg, "TT"],
     }

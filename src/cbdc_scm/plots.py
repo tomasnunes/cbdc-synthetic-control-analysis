@@ -7,9 +7,9 @@ colour (blue), its synthetic and the donors that ran a CBDC in the second
 gridlines, no top or right spine. Every figure function takes ``label`` and
 draws it as a subtitle under the title.
 
-Build and save figures inside :func:`style`. There :func:`save` writes the same
-bytes on every run on one machine: ``svg.hashsalt`` is fixed, and the SVG date
-and the PNG software tag are left out.
+Build and save figures inside :func:`style`. :func:`save` writes the same bytes
+on every run on one machine: it fixes ``svg.hashsalt`` while it saves, and
+leaves out the SVG date and the PNG software tag.
 """
 
 from __future__ import annotations
@@ -103,8 +103,9 @@ def save(fig: Figure, directory: Path, name: str) -> None:
     fig.set_layout_engine("none")
     for ax in fig.axes:
         ax.set_position(np.round(ax.get_position().bounds, 6))
-    fig.savefig(directory / f"{name}.png", metadata={"Software": None})
-    fig.savefig(directory / f"{name}.svg", metadata={"Date": None})
+    with mpl.rc_context({"svg.hashsalt": RC["svg.hashsalt"]}):
+        fig.savefig(directory / f"{name}.png", metadata={"Software": None})
+        fig.savefig(directory / f"{name}.svg", metadata={"Date": None})
 
 
 def _figure(width, height, title, label, note=None, **subplots):
@@ -263,7 +264,7 @@ def loo(
     fig, axes = _figure(
         7.5,
         1.9 * rows,
-        "Leave-one-out: the gap without each donor of weight above 0.001",
+        "Leave-one-out: the gap without each donor that carries weight",
         label,
         nrows=rows,
         ncols=cols,
@@ -279,9 +280,11 @@ def loo(
         _post_marker(ax, post_start, text=False)
         _years(ax, gap.index, step=4, room=3.5)
         ax.set_title(f"Without {donor}")
-    for ax in cells[: len(loo_gaps)]:
+    for i, ax in enumerate(cells[: len(loo_gaps)]):
         if ax.get_subplotspec().is_first_col():
             ax.set_ylabel(GAP)
+        if i + cols >= len(loo_gaps):  # the cell below is empty or the legend's
+            ax.tick_params(labelbottom=True)
     for ax in cells[len(loo_gaps) :]:
         ax.set_axis_off()
     cells[len(loo_gaps)].legend(*cells[0].get_legend_handles_labels(), loc="center")

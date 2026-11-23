@@ -19,30 +19,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from cbdc_scm.data import COUNTRIES
+from cbdc_scm.data import COUNTRIES, UNITS
 from cbdc_scm.data.fetch_imf import parse_imf_csv
 from cbdc_scm.data.snapshot import RAW
 
 YEARS = range(2010, 2026)
-# ISO3: (2-letter code, as the thesis CSV labels the unit; country name).
-UNITS: dict[str, tuple[str, str]] = {
-    "BHS": ("BS", "Bahamas"),
-    "ATG": ("AG", "Antigua and Barbuda"),
-    "BRB": ("BB", "Barbados"),
-    "BLZ": ("BZ", "Belize"),
-    "DMA": ("DM", "Dominica"),
-    "GRD": ("GD", "Grenada"),
-    "KNA": ("KN", "Saint Kitts and Nevis"),
-    "VCT": ("VC", "Saint Vincent and the Grenadines"),
-    "LCA": ("LC", "Saint Lucia"),
-    "MSR": ("MS", "Montserrat"),
-    "AIA": ("AI", "Anguilla"),
-    "TTO": ("TT", "Trinidad and Tobago"),
-    "JAM": ("JM", "Jamaica"),
-    "FJI": ("FJ", "Fiji"),
-    "MUS": ("MU", "Mauritius"),
-    "DOM": ("DO", "Dominican Republic"),
-}
 RATES = {  # thesis variable: IMF MFS_IR indicator
     "FIDR_PA": "MFS135_RT_PT_A_PT",  # deposit rate
     "FILR_PA": "MFS162_RT_PT_A_PT",  # lending rate

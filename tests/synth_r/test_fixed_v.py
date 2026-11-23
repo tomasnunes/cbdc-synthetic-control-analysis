@@ -8,8 +8,6 @@ import math
 import numpy as np
 import pytest
 
-from cbdc_scm import paths
-from cbdc_scm.scm import hexio
 from cbdc_scm.scm.synth_r.dataprep import DataPrep
 from cbdc_scm.scm.synth_r.synth import normalize_v, synth
 
@@ -35,10 +33,6 @@ ORACLE = [
 LEVEL_CASES = {"prop99", "germany_main", "germany_train", "germany_cv"}
 
 
-def load(name: str) -> dict:
-    return hexio.load(paths.FIXTURES / f"{name}.json")
-
-
 def matrices(fixture: dict) -> dict:
     return {
         name: fixture[name] for name in ("X1", "X0", "Z1", "Z0", "Y1plot", "Y0plot")
@@ -57,8 +51,8 @@ def ipop_kwargs(fixture: dict) -> dict:
 
 
 @pytest.mark.parametrize("case,label", ORACLE)
-def test_fixed_v_matches_r(case, label):
-    fixture = load(case)
+def test_fixed_v_matches_r(case, label, load_fixture):
+    fixture = load_fixture(case)
     run = fixture["runs"][label]
 
     r = synth(**matrices(fixture), custom_v=run["solution_v"], **ipop_kwargs(fixture))
@@ -77,8 +71,8 @@ def test_fixed_v_matches_r(case, label):
         assert d_gap <= 1e-12
 
 
-def test_dataprep_argument_matches_keywords():
-    fixture = load("thesis_main")
+def test_dataprep_argument_matches_keywords(load_fixture):
+    fixture = load_fixture("thesis_main")
     v = fixture["runs"]["All"]["solution_v"]
     dp = DataPrep(
         **matrices(fixture),
@@ -100,8 +94,8 @@ def test_dataprep_argument_matches_keywords():
     assert by_dp.plot_years == fixture["plot_years"]
 
 
-def test_v_normalisation_sequential_sum():
-    fixture = load("thesis_main")
+def test_v_normalisation_sequential_sum(load_fixture):
+    fixture = load_fixture("thesis_main")
     run = fixture["runs"]["All"]
     expected = np.asarray(run["solution_v"])
     # synth() kept nlminb from the equal-weights start, and set

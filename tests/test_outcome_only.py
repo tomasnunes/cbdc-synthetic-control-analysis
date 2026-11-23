@@ -16,12 +16,10 @@ from hypothesis.extra.numpy import arrays
 from cbdc_scm import paths
 from cbdc_scm.data.panel import outcome_matrix
 from cbdc_scm.scm.outcome_only import demean, fit_outcome_only
-
-FIT_YEARS = range(2010, 2021)
-POST_YEARS = range(2021, 2024)
+from cbdc_scm.thesis import FIT_YEARS, POST_YEARS, outcomes
 
 THESIS = pd.read_csv(paths.THESIS_CSV)
-Y = THESIS.pivot(index="year", columns="country", values="FIDR_PA")  # Y_raw
+Y = outcomes(THESIS)  # Y_raw
 donors15 = [c for c in Y.columns if c != "BS"]
 
 

@@ -4,6 +4,9 @@ frozen thesis CSV."""
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 import pandas as pd
 import pytest
 
@@ -41,6 +44,18 @@ def flagged(table: pd.DataFrame, flag: str) -> pd.Series:
 
 def cell(panel: pd.DataFrame, iso3: str, year: int, variable: str) -> pd.Series:
     return panel.set_index(["iso3", "year", "variable"]).loc[(iso3, year, variable)]
+
+
+def test_snapshot_matches_manifest():
+    snapshot = current_snapshot()
+    manifest = json.loads((snapshot / "manifest.json").read_text())
+    on_disk = {
+        p.relative_to(snapshot).as_posix() for p in snapshot.rglob("*") if p.is_file()
+    }
+    assert on_disk - {"manifest.json"} == {e["path"] for e in manifest["files"]}
+    for entry in manifest["files"]:
+        body = (snapshot / entry["path"]).read_bytes()
+        assert hashlib.sha256(body).hexdigest() == entry["sha256"], entry["path"]
 
 
 def test_rates_bridge_2010_2022(bridged):
@@ -83,6 +98,25 @@ def test_annual_only_years_not_flagged(panel):
         assert row["value"] == pytest.approx(value, abs=5e-5), iso3
         assert pd.isna(row["n_months"]), iso3
         assert not row["partial_year"], iso3
+
+
+def test_annual_equals_monthly_mean(panel):
+    # TT 2022: the annual deposit rate averages its 3 months; the annual
+    # spread is not the mean of the monthly spreads.
+    assert cell(panel, "TTO", 2022, "FIDR_PA")["annual_equals_monthly_mean"]
+    assert not cell(panel, "TTO", 2022, "IR_SPREAD")["annual_equals_monthly_mean"]
+    for iso3, variable in [("MSR", "FM2_CH"), ("TTO", "PCPI_IX_CH")]:
+        assert pd.isna(cell(panel, iso3, 2015, variable)["annual_equals_monthly_mean"])
+
+
+def test_build_panel_main_reproduces_committed(tmp_path, run_offline):
+    run_offline(["03_build_panel"], tmp_path)
+
+    for written, committed in [
+        ("processed/panel.csv", paths.REPO / "data" / "processed" / "panel.csv"),
+        ("update/bridge.csv", paths.REPO / "results" / "update" / "bridge.csv"),
+    ]:
+        assert (tmp_path / written).read_bytes() == committed.read_bytes(), written
 
 
 def test_fm2_ngdp_flagged(bridged):

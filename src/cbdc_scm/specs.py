@@ -5,7 +5,8 @@
 it with ``jsonlite::fromJSON(simplifyVector = FALSE)``, Python with
 :func:`load`, so both build the same ``Synth::dataprep`` call on the same CSV.
 A case holds the ``dataprep`` arguments (``predictors.op`` is always
-``"mean"``) and the labels of the ``synth()`` runs recorded for it:
+``"mean"``; :func:`case_dataprep` makes the call) and the labels of the
+``synth()`` runs recorded for it:
 
 - ``All``: ``optimxmethod = "All"``;
 - ``default``: Synth's default V search;
@@ -21,7 +22,10 @@ import json
 from dataclasses import dataclass
 from typing import NamedTuple
 
+import pandas as pd
+
 from cbdc_scm import paths
+from cbdc_scm.scm.synth_r.dataprep import DataPrep, dataprep
 
 SPECS_JSON = paths.REPO / "reproduction" / "specs.json"
 
@@ -65,3 +69,22 @@ def load() -> dict[str, CaseSpec]:
         special = [SpecialPredictor(*sp) for sp in entry["special_predictors"]]
         cases[entry["name"]] = CaseSpec(**{**entry, "special_predictors": special})
     return cases
+
+
+def case_dataprep(frame: pd.DataFrame, case: CaseSpec) -> DataPrep:
+    """The port's ``dataprep`` of ``case`` on ``frame``, called as R calls it."""
+    return dataprep(
+        frame,
+        predictors=case.predictors,
+        predictors_op="mean",
+        special_predictors=case.special_predictors or None,
+        dependent=case.dependent,
+        unit_variable=case.unit_variable,
+        time_variable=case.time_variable,
+        treatment_identifier=case.treated,
+        controls_identifier=case.controls,
+        time_predictors_prior=case.prior,
+        time_optimize_ssr=case.optimize,
+        time_plot=case.plot,
+        unit_names_variable=case.unit_names_variable,
+    )

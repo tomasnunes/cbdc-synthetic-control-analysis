@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """scripts/check_results.py: regenerated results against the committed ones
-(numeric columns within rtol 1e-9 / atol 1e-12, everything else exactly)."""
+(numeric columns within rtol 1e-9 / atol 1e-12, display tables' numbers within
+one display unit, everything else exactly)."""
 
 from __future__ import annotations
 
@@ -20,7 +21,9 @@ FILES = [
     "thesis-corrected/gaps_display.csv",
     "thesis-corrected/certificates.csv",
     "thesis-corrected/path_and_gap.svg",
+    "thesis-as-published/placebo_display.csv",
 ]
+DISPLAY = "thesis-corrected/gaps_display.csv"
 
 
 def trees(tmp_path: Path) -> tuple[Path, Path]:
@@ -47,6 +50,14 @@ def edit(path: Path, change) -> None:
     """Rewrite a CSV after ``change(table)``, as the analyses write it."""
     table = pd.read_csv(path)
     change(table)
+    table.to_csv(path, index=False)
+
+
+def set_cells(path: Path, **cells: str) -> None:
+    """Set cells of the first row of a CSV, as text; nothing else changes."""
+    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    for column, cell in cells.items():
+        table.loc[0, column] = cell
     table.to_csv(path, index=False)
 
 
@@ -90,20 +101,58 @@ def test_detects_real_change(tmp_path):
     assert "thesis-corrected/gaps.csv: row 14, column 'gap'" in result.stdout
 
 
-def test_display_tables_exact(tmp_path):
-    # "-0.0000" and "0.0000" are the same number, but a display table must
-    # match as text.
+def test_display_signed_zero_and_last_digit_tolerated(tmp_path):
+    # Last-bit noise can print a zero as -0.0000 or flip a 4th decimal.
     regenerated, committed = trees(tmp_path)
-    rel = "thesis-corrected/gaps_display.csv"
-    for root, cell in ((committed, "0.0000"), (regenerated, "-0.0000")):
-        table = pd.read_csv(root / rel, dtype=str)
-        table.loc[0, "gap"] = cell
-        table.to_csv(root / rel, index=False)
+    set_cells(committed / DISPLAY, gap="0.0000", treated="1.3637")
+    set_cells(regenerated / DISPLAY, gap="-0.0000", treated="1.3638")
+
+    result = check(regenerated, committed)
+
+    assert result.returncode == 0, result.stdout
+
+
+def test_display_two_unit_change_fails(tmp_path):
+    regenerated, committed = trees(tmp_path)
+    set_cells(committed / DISPLAY, treated="1.3637")
+    set_cells(regenerated / DISPLAY, treated="1.3639")
 
     result = check(regenerated, committed)
 
     assert result.returncode == 1
-    assert f"{rel}: row 1, column 'gap'" in result.stdout
+    assert f"{DISPLAY}: row 1, column 'treated': 1.3639 vs 1.3637" in result.stdout
+
+
+def test_display_text_cells_exact(tmp_path):
+    regenerated, committed = trees(tmp_path)
+    rel = "thesis-as-published/placebo_display.csv"
+    set_cells(regenerated / rel, label="As published (2024)")
+
+    result = check(regenerated, committed)
+
+    assert result.returncode == 1
+    assert f"{rel}: row 1, column 'label'" in result.stdout
+
+
+def test_column_set_mismatch(tmp_path):
+    regenerated, committed = trees(tmp_path)
+    edit(regenerated / "thesis-corrected/gaps.csv", lambda t: t.pop("synthetic"))
+
+    result = check(regenerated, committed)
+
+    assert result.returncode == 1
+    assert "thesis-corrected/gaps.csv: columns" in result.stdout
+
+
+def test_row_count_mismatch(tmp_path):
+    regenerated, committed = trees(tmp_path)
+    lines = (committed / DISPLAY).read_text().splitlines(keepends=True)
+    (regenerated / DISPLAY).write_text("".join(lines[:-1]))
+
+    result = check(regenerated, committed)
+
+    assert result.returncode == 1
+    assert f"{DISPLAY}: {len(lines) - 2} rows vs {len(lines) - 1}" in result.stdout
 
 
 def test_flags_compared_exactly(tmp_path):

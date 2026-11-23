@@ -18,7 +18,8 @@ thesis CSV, and writes to ``<results>/update/`` (spec §7, update details, and
   the balanced pool (the units with deposit data in every year 2010 to the end
   year), every placebo refitted. Beside it are the frozen thesis (p = 0.125,
   N = 16) and the frozen data on the balanced pool's units, which shows the
-  pool effect of dropping units on its own.
+  pool effect of dropping units on its own. ``excluded`` names the units
+  whose fit interpolates, which are left out of the ranking.
 - ``loo``, ``in_time``: leave-one-out and in-time placebos (2016, 2017) for
   the fixed-weight fit.
 
@@ -39,6 +40,7 @@ import pandas as pd
 from cbdc_scm import offline, paths, plots
 from cbdc_scm.data.panel import outcome_matrix
 from cbdc_scm.scm.inference import (
+    PlaceboTable,
     balanced_units,
     in_time_placebo,
     leave_one_out,
@@ -47,16 +49,14 @@ from cbdc_scm.scm.inference import (
 )
 from cbdc_scm.scm.outcome_only import OutcomeOnlyResult, demean
 from cbdc_scm.tables import write_table
+from cbdc_scm.thesis import FAKE_YEARS, FIT_YEARS, POST_YEARS, TREATED, outcomes
 
 LABEL = "Update (2026): rebuilt panel to 2024, 2010-2020 weights held fixed"
 REFIT_LABEL = "2025 refit sensitivity: weights refitted, not held fixed"
-TREATED = "BS"
-FIT_YEARS = range(2010, 2021)
-POST_START = 2021
-THESIS_POST = range(POST_START, 2024)
+LABELS = {"refit_2025": REFIT_LABEL, "placebo_2025": REFIT_LABEL}  # by table
+POST_START = POST_YEARS[0]
 POST_2024 = range(POST_START, 2025)
 POST_2025 = range(POST_START, 2026)
-FAKE_YEARS = (2016, 2017)
 
 
 def partial_values(n_months: pd.DataFrame, units: list, years) -> str:
@@ -94,37 +94,116 @@ def gap_rows(
     )
 
 
-def placebo_row(Y: pd.DataFrame, units: list, post_years: range) -> dict:
-    """The Bahamas' post/pre RMSPE ratio and its placebo-in-space rank among
-    ``units``, each refitted on the others; ``ranked_above`` lists the units
-    whose ratio is at least the Bahamas'."""
+def weights_table(fixed: OutcomeOnlyResult, refits: dict) -> pd.DataFrame:
+    weights = pd.DataFrame(
+        {
+            "fixed_to_2024": fixed.w,
+            "refit_2025": refits["all_donors"].w,
+            "refit_2025_without_TT": refits["without_TT"].w,
+        }
+    )
+    return weights.rename_axis("unit").reset_index()
+
+
+def gaps_table(
+    fixed: OutcomeOnlyResult, path: pd.DataFrame, n_months: pd.DataFrame
+) -> pd.DataFrame:
+    """The fixed-weight gap per post year, with the Bahamas and its synthetic."""
+    gaps = gap_rows(fixed.gap, behind(fixed), n_months, POST_2024)
+    gaps.insert(1, "treated", path.loc[list(POST_2024), "treated"].to_numpy())
+    gaps.insert(2, "synthetic", path.loc[list(POST_2024), "synthetic"].to_numpy())
+    return gaps
+
+
+def refit_table(refits: dict, n_months: pd.DataFrame) -> pd.DataFrame:
+    rows = [
+        gap_rows(
+            fit.gap,
+            behind(fit),
+            n_months,
+            POST_2025,
+            variant=name,
+            donors=len(fit.donors),
+            pre_mspe=fit.pre_mspe,
+        )
+        for name, fit in refits.items()
+    ]
+    return pd.concat(rows, ignore_index=True)
+
+
+def loo_table(loo: dict, weights: pd.Series, n_months: pd.DataFrame) -> pd.DataFrame:
+    rows = [
+        gap_rows(
+            fit.gap,
+            behind(fit),
+            n_months,
+            POST_2024,
+            dropped=donor,
+            weight=weights[donor],
+            pre_mspe=fit.pre_mspe,
+        )
+        for donor, fit in loo.items()
+    ]
+    return pd.concat(rows, ignore_index=True)
+
+
+def in_time_table(in_time: dict, units: list, n_months: pd.DataFrame) -> pd.DataFrame:
+    rows = [
+        gap_rows(
+            r.gap,
+            units,  # the in-time fit's weights are not returned
+            n_months,
+            r.gap.index,
+            fake_year=year,
+            fit_end=year - 1,
+            max_abs_gap=r.max_abs_gap,
+            interpolation=r.interpolation,
+        )
+        for year, r in in_time.items()
+    ]
+    return pd.concat(rows, ignore_index=True)
+
+
+def placebos(Y: pd.DataFrame, units: list, post_years: range) -> PlaceboTable:
+    """The Bahamas' placebo-in-space ranking among ``units``, each refitted on
+    the others."""
     estimator = oo_estimator(Y, FIT_YEARS, post_years)
-    t = placebo_in_space(estimator, units, TREATED, FIT_YEARS, post_years)
+    return placebo_in_space(estimator, units, TREATED, FIT_YEARS, post_years)
+
+
+def placebo_row(t: PlaceboTable, post_years: range) -> dict:
+    """The Bahamas' post/pre RMSPE ratio and rank in ``t``; ``ranked_above``
+    lists the units whose ratio is at least the Bahamas', ``excluded`` the
+    units whose fit interpolates."""
     above = t.ratios[t.ratios >= t.ratios[TREATED]].drop(TREATED)
     return {
         "post_end": post_years[-1],
-        "units": len(units),
+        "units": len(t.pre_mspe),
         "ratio": t.ratios[TREATED],
         "rank": t.rank,
         "n": t.n,
         "p": t.p,
         "p_floor": t.p_floor,
         "ranked_above": " ".join(above.sort_values(ascending=False).index),
+        "excluded": " ".join(t.excluded),
     }
 
 
 def placebo_table(
-    Y_thesis: pd.DataFrame, Y: pd.DataFrame, n_months: pd.DataFrame, end: int
+    rebuilt: PlaceboTable,
+    frozen: dict,
+    Y_thesis: pd.DataFrame,
+    n_months: pd.DataFrame,
+    end: int,
 ) -> pd.DataFrame:
-    """The Bahamas' placebo rank in the balanced pool through ``end``, beside
-    the frozen thesis and the frozen data on the same units."""
-    units = balanced_units(Y, FIT_YEARS[0], end)
+    """The Bahamas' placebo rank in the balanced pool through ``end``
+    (``rebuilt``), beside the frozen thesis (``frozen``, a :func:`placebo_row`)
+    and the frozen data on the same units."""
+    units = list(rebuilt.fits)
     dropped_units = [u for u in Y_thesis.columns if u not in units]
     dropped, named = " ".join(dropped_units), ", ".join(dropped_units)
     post = range(POST_START, end + 1)
-    frozen = placebo_row(Y_thesis, list(Y_thesis.columns), THESIS_POST)
-    same = placebo_row(Y_thesis, units, THESIS_POST)
-    rebuilt = placebo_row(Y, units, post)
+    same = placebo_row(placebos(Y_thesis, units, POST_YEARS), POST_YEARS)
     n_ref, n = frozen["n"], same["n"]
     rows = [
         {
@@ -135,7 +214,7 @@ def placebo_table(
             "partial": "",
             "pool_effect_note": (
                 f"Reference: the frozen thesis data and pool, {n_ref} units, "
-                f"post-period {POST_START}-{THESIS_POST[-1]}."
+                f"post-period {POST_START}-{POST_YEARS[-1]}."
             ),
         },
         {
@@ -154,7 +233,7 @@ def placebo_table(
             "sample": "rebuilt_balanced",
             "data": "rebuilt panel",
             "dropped": dropped,
-            **rebuilt,
+            **placebo_row(rebuilt, post),
             "partial": partial_values(n_months, units, post),
             "pool_effect_note": (
                 f"Rebuilt panel, post-period {POST_START}-{end}: the {len(units)} units "
@@ -170,18 +249,13 @@ def placebo_table(
 
 def main(results_dir: Path | None = None) -> None:
     offline.enforce()
-    if results_dir is None:
-        root, panel_csv = paths.RESULTS, paths.PANEL
-    else:
-        root = Path(results_dir)
-        panel_csv = root / "processed" / "panel.csv"
+    root = paths.RESULTS if results_dir is None else Path(results_dir)
     out = root / "update"
     out.mkdir(parents=True, exist_ok=True)
 
-    panel = pd.read_csv(panel_csv)
+    panel = pd.read_csv(paths.panel_csv(results_dir))
     Y, n_months = outcome_matrix(panel), outcome_matrix(panel, values="n_months")
-    thesis = pd.read_csv(paths.THESIS_CSV)
-    Y_thesis = thesis.pivot(index="year", columns="country", values="FIDR_PA")
+    Y_thesis = outcomes(pd.read_csv(paths.THESIS_CSV))
 
     units_2024 = balanced_units(Y, FIT_YEARS[0], 2024)
     donors_2024 = [u for u in units_2024 if u != TREATED]
@@ -201,6 +275,15 @@ def main(results_dir: Path | None = None) -> None:
         y: in_time_placebo(Y, TREATED, donors_2024, y, fit_start=FIT_YEARS[0])
         for y in FAKE_YEARS
     }
+    frozen = placebo_row(
+        placebos(Y_thesis, list(Y_thesis.columns), POST_YEARS), POST_YEARS
+    )
+    rebuilt = {
+        end: placebos(
+            Y, balanced_units(Y, FIT_YEARS[0], end), range(POST_START, end + 1)
+        )
+        for end in (2024, 2025)
+    }
 
     path = pd.DataFrame(
         {
@@ -209,91 +292,32 @@ def main(results_dir: Path | None = None) -> None:
             "gap": fixed.gap,
         }
     ).loc[fixed.gap.index]
-    gaps = gap_rows(fixed.gap, behind(fixed), n_months, POST_2024)
-    gaps.insert(1, "treated", path.loc[list(POST_2024), "treated"].to_numpy())
-    gaps.insert(2, "synthetic", path.loc[list(POST_2024), "synthetic"].to_numpy())
-    weights = pd.DataFrame(
-        {
-            "fixed_to_2024": fixed.w,
-            "refit_2025": refits["all_donors"].w,
-            "refit_2025_without_TT": refits["without_TT"].w,
-        }
-    )
-    refit_2025 = pd.concat(
-        [
-            gap_rows(
-                fit.gap,
-                behind(fit),
-                n_months,
-                POST_2025,
-                variant=name,
-                donors=len(fit.donors),
-                pre_mspe=fit.pre_mspe,
-            )
-            for name, fit in refits.items()
-        ],
-        ignore_index=True,
-    )
-    loo_table = pd.concat(
-        [
-            gap_rows(
-                fit.gap,
-                behind(fit),
-                n_months,
-                POST_2024,
-                dropped=donor,
-                weight=fixed.w[donor],
-                pre_mspe=fit.pre_mspe,
-            )
-            for donor, fit in loo.items()
-        ],
-        ignore_index=True,
-    )
-    in_time_table = pd.concat(
-        [
-            gap_rows(
-                r.gap,
-                units_2024,  # the in-time fit's weights are not returned
-                n_months,
-                r.gap.index,
-                fake_year=year,
-                fit_end=year - 1,
-                max_abs_gap=r.max_abs_gap,
-                interpolation=r.interpolation,
-            )
-            for year, r in in_time.items()
-        ],
-        ignore_index=True,
-    )
-    placebo_2024 = placebo_table(Y_thesis, Y, n_months, 2024)
-    placebo_2025 = placebo_table(Y_thesis, Y, n_months, 2025)
+    tables = {
+        "weights": weights_table(fixed, refits),
+        "gaps": gaps_table(fixed, path, n_months),
+        "refit_2025": refit_table(refits, n_months),
+        **{
+            f"placebo_{end}": placebo_table(t, frozen, Y_thesis, n_months, end)
+            for end, t in rebuilt.items()
+        },
+        "loo": loo_table(loo, fixed.w, n_months),
+        "in_time": in_time_table(in_time, units_2024, n_months),
+    }
+    for name, table in tables.items():
+        write_table(table, out, name, label=LABELS.get(name))
 
-    write_table(weights.rename_axis("unit").reset_index(), out, "weights")
-    write_table(gaps, out, "gaps")
-    write_table(refit_2025, out, "refit_2025", label=REFIT_LABEL)
-    write_table(placebo_2024, out, "placebo_2024")
-    write_table(placebo_2025, out, "placebo_2025", label=REFIT_LABEL)
-    write_table(loo_table, out, "loo")
-    write_table(in_time_table, out, "in_time")
-
-    placebo_gaps = pd.DataFrame(
-        {
-            u: estimator_2024(u, [v for v in units_2024 if v != u]).gap
-            for u in units_2024
-        }
-    )
-    ranking = placebo_2024.set_index("sample").loc[["rebuilt_balanced"]]
-    dropped = ranking["dropped"].iloc[0]
+    placebo_gaps = pd.DataFrame({u: f.gap for u, f in rebuilt[2024].fits.items()})
+    row = tables["placebo_2024"].set_index("sample").loc["rebuilt_balanced"]
     with plots.style():
         figures = {
             "path_and_gap": plots.path_and_gap(path, POST_START, label=LABEL),
             "placebos_2024": plots.placebos(
                 placebo_gaps,
-                ranking.set_axis([TREATED]),
+                pd.DataFrame([row], index=[TREATED]),
                 TREATED,
                 POST_START,
                 label=f"Update (2026): rebuilt panel to 2024, balanced pool "
-                f"without {dropped}, every placebo refitted",
+                f"without {row['dropped']}, every placebo refitted",
             ),
             "loo": plots.loo(
                 fixed.gap,

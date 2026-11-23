@@ -13,11 +13,27 @@ from dataclasses import dataclass
 
 import httpx
 
-# The treated unit (BHS) and the 15 donors, as ISO3 codes.
-COUNTRIES: list[str] = [
-    "BHS", "ATG", "BRB", "BLZ", "DMA", "GRD", "KNA", "VCT",
-    "LCA", "MSR", "AIA", "TTO", "JAM", "FJI", "MUS", "DOM",
-]  # fmt: skip
+# The treated unit (BHS) and the 15 donors. ISO3: (2-letter code, as the
+# thesis CSV labels the unit; country name).
+UNITS: dict[str, tuple[str, str]] = {
+    "BHS": ("BS", "Bahamas"),
+    "ATG": ("AG", "Antigua and Barbuda"),
+    "BRB": ("BB", "Barbados"),
+    "BLZ": ("BZ", "Belize"),
+    "DMA": ("DM", "Dominica"),
+    "GRD": ("GD", "Grenada"),
+    "KNA": ("KN", "Saint Kitts and Nevis"),
+    "VCT": ("VC", "Saint Vincent and the Grenadines"),
+    "LCA": ("LC", "Saint Lucia"),
+    "MSR": ("MS", "Montserrat"),
+    "AIA": ("AI", "Anguilla"),
+    "TTO": ("TT", "Trinidad and Tobago"),
+    "JAM": ("JM", "Jamaica"),
+    "FJI": ("FJ", "Fiji"),
+    "MUS": ("MU", "Mauritius"),
+    "DOM": ("DO", "Dominican Republic"),
+}
+COUNTRIES: list[str] = list(UNITS)  # as ISO3 codes
 
 RETRIES = 3
 BACKOFF_SECONDS = 1.0

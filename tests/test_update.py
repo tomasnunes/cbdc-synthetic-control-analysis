@@ -4,9 +4,11 @@ and balanced-pool inference, on the panel that analysis 03 rebuilds."""
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 import pytest
-from test_analysis_thesis import run_offline
+
+from cbdc_scm import paths
 
 TABLES = [
     "weights",
@@ -21,7 +23,7 @@ FIGURES = ["path_and_gap", "placebos_2024", "loo"]
 
 
 @pytest.fixture(scope="module")
-def results(tmp_path_factory):
+def results(tmp_path_factory, run_offline):
     root = tmp_path_factory.mktemp("results")
     run_offline(["03_build_panel", "04_update"], root)
     return root / "update"
@@ -66,10 +68,26 @@ def test_balanced_pool_inference(results):
         assert (rebuilt["n"], rebuilt["dropped"]) == (n, dropped)
         assert rows["p_floor"].to_numpy() == pytest.approx(1 / rows["n"].to_numpy())
         assert (rows["pool_effect_note"].str.len() > 0).all()
+        assert rows["excluded"].isna().all()  # no placebo interpolates
 
     # On the frozen data, dropping BB alone moves the Bahamas to the floor.
     same_units = read(results, "placebo_2024").set_index("sample")
     assert tuple(same_units.loc["frozen_balanced_units", ["rank", "n"]]) == (1, 15)
+
+
+def test_fixed_weights_equal_thesis_pool(results):
+    # BB, the one thesis donor without data through 2024, has weight 0 in the
+    # thesis pool's fit, so dropping it leaves the other weights as they were.
+    fixed = read(results, "weights").set_index("unit")["fixed_to_2024"]
+    thesis = pd.read_csv(paths.REPO / "results" / "thesis-corrected" / "weights.csv")
+    thesis = thesis.set_index("unit")["weight"]
+    assert thesis["BB"] == 0
+    assert set(fixed.index) == set(thesis.index) - {"BB"}
+    # check-results' tolerances: the rebuilt deposit rates differ from the
+    # thesis CSV's in the last bits.
+    np.testing.assert_allclose(
+        fixed, thesis.loc[fixed.index], rtol=1e-9, atol=1e-12, err_msg="weights"
+    )
 
 
 def test_no_2025_fixed_weight_gap(results):

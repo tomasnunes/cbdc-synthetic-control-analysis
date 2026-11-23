@@ -48,12 +48,18 @@ def fetch_all(client: httpx.Client) -> list[RawFile]:
     return files
 
 
-def write_snapshot(files: list[RawFile], root: Path) -> Path:
-    """Write ``files`` and ``manifest.json`` to ``root/<UTC date>/``; update CURRENT."""
-    retrieved = datetime.now(UTC)
+def _new_snapshot_dir(root: Path, retrieved: datetime) -> Path:
+    """``root/<UTC date>/``; raises ``FileExistsError`` if it exists."""
     target = root / retrieved.strftime("%Y-%m-%d")
     if target.exists():
         raise FileExistsError(f"{target} already exists; remove it to fetch again")
+    return target
+
+
+def write_snapshot(files: list[RawFile], root: Path) -> Path:
+    """Write ``files`` and ``manifest.json`` to ``root/<UTC date>/``; update CURRENT."""
+    retrieved = datetime.now(UTC)
+    target = _new_snapshot_dir(root, retrieved)
     compress = sum(len(f.content) for f in files) > GZIP_ABOVE_BYTES
     root.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix=".snapshot-", dir=root))
@@ -89,7 +95,11 @@ def write_snapshot(files: list[RawFile], root: Path) -> Path:
 
 
 def main(root: Path = RAW, client: httpx.Client | None = None) -> Path:
-    """Fetch every series and write the snapshot under ``root``; return its path."""
+    """Fetch every series and write the snapshot under ``root``; return its path.
+
+    Refuses before fetching anything if today's snapshot already exists.
+    """
+    _new_snapshot_dir(root, datetime.now(UTC))
     if client is None:
         with httpx.Client(timeout=TIMEOUT_SECONDS) as own:
             return main(root, own)

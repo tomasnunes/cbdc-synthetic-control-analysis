@@ -18,11 +18,8 @@ from cbdc_scm.tables import write_table
 
 def main(results_dir: Path | None = None) -> None:
     offline.enforce()
-    if results_dir is None:
-        root, panel_csv = paths.RESULTS, paths.PANEL
-    else:
-        root = Path(results_dir)
-        panel_csv = root / "processed" / "panel.csv"
+    root = paths.RESULTS if results_dir is None else Path(results_dir)
+    panel_csv = paths.panel_csv(results_dir)
 
     panel = build_panel(current_snapshot())
     panel_csv.parent.mkdir(parents=True, exist_ok=True)

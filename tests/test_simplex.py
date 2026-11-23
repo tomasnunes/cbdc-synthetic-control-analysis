@@ -15,6 +15,7 @@ from cbdc_scm import paths, specs
 from cbdc_scm.scm import simplex
 from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.simplex import gap_interval, simplex_lsq, uniqueness_ranges
+from cbdc_scm.thesis import outcomes
 
 FIT_YEARS = slice(2010, 2020)
 POST_YEARS = slice(2021, 2023)
@@ -28,8 +29,7 @@ def thesis():
     The deposit rate FIDR_PA, demeaned by each country's 2010-2020 mean;
     B = Z0 (11 x 15 donors), a = Z1 (the Bahamas), Ypost = 2021-2023 donors.
     """
-    frame = pd.read_csv(paths.THESIS_CSV)
-    Y = frame.pivot(index="year", columns="country", values="FIDR_PA")
+    Y = outcomes(pd.read_csv(paths.THESIS_CSV))
     Y = Y - Y.loc[FIT_YEARS].mean()
     donors = [c for c in Y.columns if c != "BS"]
     assert len(donors) == 15

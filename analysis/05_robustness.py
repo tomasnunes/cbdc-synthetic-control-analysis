@@ -34,10 +34,8 @@ from cbdc_scm.scm import hexio
 from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.synth_r.synth import synth
 from cbdc_scm.tables import write_table
+from cbdc_scm.thesis import FIT_YEARS, POST_YEARS, TREATED, outcomes
 
-TREATED = "BS"
-FIT_YEARS = range(2010, 2021)
-POST_YEARS = range(2021, 2024)
 TRAIN_YEARS = range(2010, 2016)
 VALIDATION_YEARS = range(2016, 2021)
 WINDOW_STARTS = range(2010, 2017)
@@ -192,6 +190,14 @@ def windows(Y: pd.DataFrame, donors: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def theory_role(rel: float, dw: float) -> str:
+    """``test`` within a relative MSPE gap of 1e-3 and a max |dw| of 1e-2,
+    otherwise ``illustration``."""
+    if rel <= THEORY_REL_MSPE and dw <= THEORY_MAX_DW:
+        return "test"
+    return "illustration"
+
+
 def theory(Y: pd.DataFrame, fx: dict, donors15: list[str]) -> pd.DataFrame:
     run = fx["runs"]["All"]
     donors = fx["control_names"]
@@ -199,7 +205,6 @@ def theory(Y: pd.DataFrame, fx: dict, donors15: list[str]) -> pd.DataFrame:
     oo = fit_outcome_only(Y, TREATED, donors, FIT_YEARS, POST_YEARS)
     rel = (run["loss_v"] - oo.pre_mspe) / oo.pre_mspe
     dw = float((w - oo.w).abs().max())
-    passed = rel <= THEORY_REL_MSPE and dw <= THEORY_MAX_DW
     row = {
         "estimator": "adh_outcome_lags",
         "optimizer": "All",
@@ -209,7 +214,7 @@ def theory(Y: pd.DataFrame, fx: dict, donors15: list[str]) -> pd.DataFrame:
         "outcome_only_pre_mspe": oo.pre_mspe,
         "rel_mspe_gap": rel,
         "max_abs_dw": dw,
-        "role": "test" if passed else "illustration",
+        "role": theory_role(rel, dw),
         **post_gaps(r_gap(fx, run)),
         "max_dw_at_r_v": max_dw_at_r_v(fx, run),
         **weight_columns(w, donors15),
@@ -224,7 +229,7 @@ def main(results_dir: Path | None = None) -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     thesis = pd.read_csv(paths.THESIS_CSV)
-    Y = thesis.pivot(index="year", columns="country", values="FIDR_PA")
+    Y = outcomes(thesis)
     donors = [u for u in thesis["country"].unique() if u != TREATED]
     levels = hexio.load(paths.FIXTURES / "robustness_levels.json")["cases"]
     theory_fx = hexio.load(paths.FIXTURES / "robustness_theory.json")

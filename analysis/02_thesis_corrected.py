@@ -20,7 +20,6 @@ import pandas as pd
 
 from cbdc_scm import offline, paths, plots
 from cbdc_scm.scm.inference import (
-    PlaceboTable,
     donor_pool_table,
     in_time_placebo,
     leave_one_out,
@@ -28,16 +27,20 @@ from cbdc_scm.scm.inference import (
     placebo_in_space,
 )
 from cbdc_scm.scm.outcome_only import OutcomeOnlyResult, demean, fit_outcome_only
-from cbdc_scm.tables import write_table
+from cbdc_scm.tables import placebo_ranking, write_table
+from cbdc_scm.thesis import (
+    CBDC_DONORS,
+    ECCU,
+    FAKE_YEARS,
+    FIT_YEARS,
+    JAMDEX,
+    POST_YEARS,
+    TREATED,
+    outcomes,
+)
 
 LABEL = "Corrected (2026): outcome-only demeaned synthetic control"
-TREATED = "BS"
-FIT_YEARS = range(2010, 2021)
-POST_YEARS = range(2021, 2024)
 WINDOW_YEARS = range(2014, 2021)
-FAKE_YEARS = (2016, 2017)
-ECCU = ["AG", "DM", "GD", "KN", "VC", "LC", "MS", "AI"]  # DCash
-JAMDEX = ["JM"]
 PEG = ["BB", "BZ", *ECCU]  # USD-peg donors
 POOLS = {  # name: description
     "all15": "Thesis pool (all 15 donors)",
@@ -62,24 +65,6 @@ def donor_pools(donors: list[str]) -> dict[str, list[str]]:
 
 def post_gaps(gap: pd.Series, years) -> dict[str, float]:
     return {f"gap_{year}": gap.loc[year] for year in years}
-
-
-def placebo_ranking(placebo: PlaceboTable, fits: dict) -> pd.DataFrame:
-    """By ranked unit: pre-MSPE, post/pre RMSPE ratio and the ratio's rank (1
-    is the largest), with n, p = rank / n (the p if that unit were the treated
-    one) and the floor 1 / n."""
-    rank = placebo.ratios.rank(ascending=False, method="max").astype(int)
-    table = pd.DataFrame(
-        {
-            "pre_mspe": {u: fits[u].pre_mspe for u in placebo.ratios.index},
-            "ratio": placebo.ratios,
-            "rank": rank,
-            "n": placebo.n,
-            "p": rank / placebo.n,
-            "p_floor": placebo.p_floor,
-        }
-    )
-    return table.rename_axis("unit").sort_values("rank")
 
 
 def loo_table(loo: dict, weights: pd.Series) -> pd.DataFrame:
@@ -148,17 +133,15 @@ def main(results_dir: Path | None = None) -> None:
     out = root / "thesis-corrected"
     out.mkdir(parents=True, exist_ok=True)
 
-    thesis = pd.read_csv(paths.THESIS_CSV)
-    Y = thesis.pivot(index="year", columns="country", values="FIDR_PA")
+    Y = outcomes(pd.read_csv(paths.THESIS_CSV))
     units = list(Y.columns)
     donors = [u for u in units if u != TREATED]
     estimator = oo_estimator(Y, FIT_YEARS, POST_YEARS)
 
-    # Every unit fitted as treated on all the others, for the placebo figure
-    # and the certificates; placebo_in_space ranks them.
-    fits = {u: estimator(u, [v for v in units if v != u]) for u in units}
-    main_fit = fits[TREATED]
+    # Every unit fitted as treated on all the others: the main fit, the
+    # placebo ranking, the placebo figure and the certificates.
     placebo = placebo_in_space(estimator, units, TREATED, FIT_YEARS, POST_YEARS)
+    main_fit = placebo.fits[TREATED]
     loo = leave_one_out(estimator, TREATED, donors, main_fit.w)
     loo = dict(sorted(loo.items(), key=lambda item: -main_fit.w[item[0]]))
     # demean="fit": the window is demeaned over its own years, 2014-2020.
@@ -176,7 +159,7 @@ def main(results_dir: Path | None = None) -> None:
             "gap": main_fit.gap,
         }
     ).rename_axis("year")
-    ranking = placebo_ranking(placebo, fits)
+    ranking = placebo_ranking(placebo)
     pools = pool_table(pools)
     tables = {
         "weights": main_fit.w.rename_axis("unit").rename("weight").reset_index(),
@@ -191,7 +174,7 @@ def main(results_dir: Path | None = None) -> None:
                 "main": main_fit,
                 "window_2014": window,
                 **{f"loo_{d}": f for d, f in loo.items()},
-                **{f"placebo_{u}": f for u, f in fits.items() if u != TREATED},
+                **{f"placebo_{u}": f for u, f in placebo.fits.items() if u != TREATED},
             }
         ),
     }
@@ -199,7 +182,7 @@ def main(results_dir: Path | None = None) -> None:
         write_table(table, out, name)
 
     post_start = POST_YEARS[0]
-    placebo_gaps = pd.DataFrame({u: f.gap for u, f in fits.items()})
+    placebo_gaps = pd.DataFrame({u: f.gap for u, f in placebo.fits.items()})
     loo_gaps = {d: f.gap for d, f in loo.items()}
     with plots.style():
         figures = {
@@ -209,10 +192,7 @@ def main(results_dir: Path | None = None) -> None:
             ),
             "loo": plots.loo(main_fit.gap, loo_gaps, post_start, label=LABEL),
             "donor_pools": plots.donor_pools(
-                main_fit.w,
-                [*ECCU, *JAMDEX],
-                pools.set_index("description"),
-                label=LABEL,
+                main_fit.w, CBDC_DONORS, pools.set_index("description"), label=LABEL
             ),
         }
         for name, fig in figures.items():

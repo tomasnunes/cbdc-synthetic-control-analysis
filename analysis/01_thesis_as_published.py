@@ -24,39 +24,17 @@ import pandas as pd
 
 from cbdc_scm import offline, paths, plots, specs
 from cbdc_scm.scm import hexio
-from cbdc_scm.scm.synth_r.dataprep import DataPrep, dataprep
+from cbdc_scm.scm.inference import rank_placebos
+from cbdc_scm.scm.synth_r.dataprep import DataPrep
 from cbdc_scm.scm.synth_r.degeneracy import degenerate_predictors
 from cbdc_scm.scm.synth_r.rnum import r_var, read_csv_like_r
 from cbdc_scm.scm.synth_r.scaling import scale_predictors
 from cbdc_scm.scm.synth_r.synth import synth
-from cbdc_scm.tables import write_table
+from cbdc_scm.tables import placebo_ranking, write_table
+from cbdc_scm.thesis import CBDC_DONORS, FIT_YEARS, POST_YEARS
 
 LABEL = "As published (2024): numerically degenerate specification"
-FIT_YEARS = range(2010, 2021)
-POST_YEARS = range(2021, 2024)
 GAP_YEAR = POST_YEARS[-1]
-# Donors that ran a CBDC in the post-period (spec §2c): the 8 ECCU members
-# (DCash) and Jamaica (JAM-DEX).
-CBDC_DONORS = ["AG", "DM", "GD", "KN", "VC", "LC", "MS", "AI", "JM"]
-
-
-def case_dataprep(frame: pd.DataFrame, case: specs.CaseSpec) -> DataPrep:
-    """The port's ``dataprep`` of a case, built as R builds it."""
-    return dataprep(
-        frame,
-        predictors=case.predictors,
-        predictors_op="mean",
-        special_predictors=case.special_predictors or None,
-        dependent=case.dependent,
-        unit_variable=case.unit_variable,
-        time_variable=case.time_variable,
-        treatment_identifier=case.treated,
-        controls_identifier=case.controls,
-        time_predictors_prior=case.prior,
-        time_optimize_ssr=case.optimize,
-        time_plot=case.plot,
-        unit_names_variable=case.unit_names_variable,
-    )
 
 
 def r_gap(record: dict, run: str = "All") -> pd.Series:
@@ -96,19 +74,6 @@ def degeneracy(dp: DataPrep) -> pd.DataFrame:
             "degenerate": [name in flagged for name in dp.predictor_names],
         }
     )
-
-
-def placebo_ranking(gaps: pd.DataFrame) -> pd.DataFrame:
-    """By unit (columns of ``gaps``): pre-MSPE, post/pre RMSPE ratio, and the
-    rank of the ratio (1 is the largest) with n, p = rank / n and the floor 1 / n."""
-    pre_mspe = (gaps.loc[list(FIT_YEARS)] ** 2).mean()
-    ratio = np.sqrt((gaps.loc[list(POST_YEARS)] ** 2).mean() / pre_mspe)
-    rank = ratio.rank(ascending=False, method="max").astype(int)
-    n = len(ratio)
-    table = pd.DataFrame(
-        {"pre_mspe": pre_mspe, "ratio": ratio, "rank": rank, "n": n, "p": rank / n}
-    ).assign(p_floor=1 / n)
-    return table.rename_axis("unit").sort_values("rank")
 
 
 def loo_table(loo: dict[str, pd.Series], weights: pd.Series) -> pd.DataFrame:
@@ -176,10 +141,11 @@ def main(results_dir: Path | None = None) -> None:
     records = {n: hexio.load(paths.R_RECORD / f"{n}.json") for n in cases}
     sensitivity = hexio.load(paths.R_RECORD / "sensitivity.json")
     frame = read_csv_like_r(paths.THESIS_CSV)
-    datapreps = {n: case_dataprep(frame, c) for n, c in cases.items()}
+    datapreps = {n: specs.case_dataprep(frame, c) for n, c in cases.items()}
 
     main_record, main_dp = records["thesis_main"], datapreps["thesis_main"]
     main_run = main_record["runs"]["All"]
+    treated = main_record["treated_name"]
     weights = pd.Series(main_run["solution_w"], index=main_record["control_names"])
     gaps = pd.DataFrame(
         {
@@ -198,14 +164,13 @@ def main(results_dir: Path | None = None) -> None:
             loo[dropped] = r_gap(record)
     loo = dict(sorted(loo.items(), key=lambda item: -weights[item[0]]))
 
-    placebo_gaps = pd.DataFrame(
-        {
-            record["treated_name"]: r_gap(record)
-            for name, record in records.items()
-            if name == "thesis_main" or name.startswith("thesis_placebo_")
-        }
-    )
-    ranking = placebo_ranking(placebo_gaps)
+    placebo_gaps = {
+        record["treated_name"]: r_gap(record)
+        for name, record in records.items()
+        if name == "thesis_main" or name.startswith("thesis_placebo_")
+    }
+    placebo = rank_placebos(placebo_gaps, treated, FIT_YEARS, POST_YEARS)
+    ranking = placebo_ranking(placebo)
 
     tables = {
         "weights": weights.rename_axis("unit").rename("weight").reset_index(),
@@ -227,11 +192,7 @@ def main(results_dir: Path | None = None) -> None:
         figures = {
             "path_and_gap": plots.path_and_gap(gaps, post_start, label=LABEL),
             "placebos": plots.placebos(
-                placebo_gaps,
-                ranking,
-                main_record["treated_name"],
-                post_start,
-                label=LABEL,
+                pd.DataFrame(placebo_gaps), ranking, treated, post_start, label=LABEL
             ),
             "loo": plots.loo(r_gap(main_record), loo, post_start, label=LABEL),
             "donor_pools": plots.donor_pools(weights, CBDC_DONORS, label=LABEL),

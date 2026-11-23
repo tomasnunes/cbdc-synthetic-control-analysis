@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Analyses 01 (the thesis as published) and 02 (the corrected estimate):
-their tables, headline numbers and byte-stable figures."""
+their tables, headline numbers and byte-stable figures, and the R record that
+01 reads."""
 
 from __future__ import annotations
 
-import importlib.util
-import socket
-
+import numpy as np
 import pandas as pd
 import pytest
 
 from cbdc_scm import paths
+from cbdc_scm.scm import hexio
 
 LABEL = "As published (2024): numerically degenerate specification"
 AS_PUBLISHED_TABLES = [
@@ -36,25 +36,8 @@ CORRECTED_TABLES = [
 FIGURES = ["path_and_gap", "placebos", "loo", "donor_pools"]
 
 
-def run_script(name: str, results_dir) -> None:
-    """Load ``analysis/<name>.py`` by path and call its ``main(results_dir)``."""
-    path = paths.REPO / "analysis" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(f"analysis_{name}", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    module.main(results_dir=results_dir)
-
-
-def run_offline(names: list[str], results_dir) -> None:
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setenv("CBDC_OFFLINE", "1")
-        mp.setattr(socket, "socket", socket.socket)  # undo offline.enforce() after
-        for name in names:
-            run_script(name, results_dir)
-
-
 @pytest.fixture(scope="module")
-def results(tmp_path_factory):
+def results(tmp_path_factory, run_offline):
     root = tmp_path_factory.mktemp("results")
     run_offline(["01_thesis_as_published", "02_thesis_corrected"], root)
     return root
@@ -132,7 +115,7 @@ def test_fragility_table(results):
             )
 
 
-def test_figures_byte_stable(results, tmp_path):
+def test_figures_byte_stable(results, tmp_path, run_offline):
     run_offline(["02_thesis_corrected"], tmp_path)
 
     first, second = results / "thesis-corrected", tmp_path / "thesis-corrected"
@@ -140,3 +123,23 @@ def test_figures_byte_stable(results, tmp_path):
     assert len(figures) == 2 * len(FIGURES)
     for name in figures:
         assert (first / name).read_bytes() == (second / name).read_bytes(), name
+
+
+def test_r_record_equals_fixtures(load_fixture):
+    # The record keeps a subset of each fixture's keys and run fields (not the
+    # optimx tables); every value it keeps must equal the fixture's.
+    records = sorted(paths.R_RECORD.glob("*.json"))
+    assert len(records) == 26  # 25 thesis cases and the sensitivity runs
+    for path in records:
+        record, fixture = hexio.load(path), load_fixture(path.stem)
+        for key, value in record.items():
+            if key != "runs":
+                np.testing.assert_equal(
+                    value, fixture[key], err_msg=f"{path.stem} {key}"
+                )
+        for label, run in record["runs"].items():
+            for field, value in run.items():
+                expected = fixture["runs"][label][field]
+                np.testing.assert_equal(
+                    value, expected, err_msg=f"{path.stem} {label} {field}"
+                )

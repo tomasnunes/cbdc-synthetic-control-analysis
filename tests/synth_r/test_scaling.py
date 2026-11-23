@@ -8,8 +8,6 @@ import re
 
 import pytest
 
-from cbdc_scm import paths
-from cbdc_scm.scm import hexio
 from cbdc_scm.scm.synth_r.rnum import r_var
 from cbdc_scm.scm.synth_r.scaling import scale_predictors
 
@@ -20,15 +18,11 @@ R_ZERO_VARIANCE = (
 )
 
 
-def load(name: str) -> dict:
-    return hexio.load(paths.FIXTURES / f"{name}.json")
-
-
 @pytest.mark.parametrize(
     "case", ["thesis_main", "basque", "prop99", "germany_train", "germany_main"]
 )
-def test_scaling_bit_identical(case):
-    fixture = load(case)
+def test_scaling_bit_identical(case, load_fixture):
+    fixture = load_fixture(case)
 
     X0s, X1s = scale_predictors(fixture["X0"], fixture["X1"])
 
@@ -37,8 +31,8 @@ def test_scaling_bit_identical(case):
     assert X1s.tobytes() == fixture["X1_scaled"].reshape(-1).tobytes()
 
 
-def test_zero_variance_raises():
-    fixture = load("thesis_main")
+def test_zero_variance_raises(load_fixture):
+    fixture = load_fixture("thesis_main")
     X0 = fixture["X0"].copy()
     X0[2, :] = 0.5  # constant across the controls; X1[2] still differs, as in R
     with pytest.raises(ValueError, match=re.escape(R_ZERO_VARIANCE)):

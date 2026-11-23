@@ -4,11 +4,15 @@
 
 Usage: check_results.py REGENERATED_DIR COMMITTED_DIR
 
-Every file must be present on both sides. In a ``<name>.csv`` table, a column
-that reads as numbers on both sides must agree within rtol 1e-9 and atol 1e-12
-(Accelerate on macOS and OpenBLAS on Linux differ in the last bits); any other
-column (labels, flags such as ``interpolation``) must match exactly, as must
-every cell of a ``*_display.csv`` table. Figures must exist but are not
+Every file must be present on both sides, and each pair of tables must have
+the same columns and the same number of rows. In a ``<name>.csv`` table, a
+column that reads as numbers on both sides must agree within rtol 1e-9 and
+atol 1e-12 (Accelerate on macOS and OpenBLAS on Linux differ in the last
+bits). In a ``*_display.csv`` table, rounded to 4 decimal places, such a
+column must agree within one display unit (1e-4, plus 1e-9 for the parsing):
+last-bit noise can flip the last digit of a value near a rounding tie, or
+print ``-0.0000`` for a zero. Any other column (labels, flags such as
+``interpolation``) must match exactly. Figures must exist but are not
 compared. Any other file must match byte for byte. The R record under
 ``thesis-as-published/r/`` is skipped: only ``make r-record`` writes it.
 Dot-files are skipped too.
@@ -27,6 +31,7 @@ import pandas as pd
 
 RTOL = 1e-9
 ATOL = 1e-12
+DISPLAY_ATOL = 1e-4 + 1e-9  # one unit in the 4th decimal place
 FIGURES = {".png", ".svg"}
 R_RECORD = "thesis-as-published/r/"
 MAX_PER_FILE = 10
@@ -52,7 +57,7 @@ def numbers(column: pd.Series) -> np.ndarray | None:
         return None
 
 
-def compare_table(new: Path, old: Path, exact: bool) -> list[str]:
+def compare_table(new: Path, old: Path, display: bool) -> list[str]:
     a = pd.read_csv(new, dtype=str, keep_default_na=False)
     b = pd.read_csv(old, dtype=str, keep_default_na=False)
     if list(a.columns) != list(b.columns):
@@ -63,10 +68,11 @@ def compare_table(new: Path, old: Path, exact: bool) -> list[str]:
     problems = []
     for column in a.columns:
         new_text, old_text = a[column], b[column]
-        x = None if exact else numbers(new_text)
-        y = None if exact else numbers(old_text)
+        x, y = numbers(new_text), numbers(old_text)
         if x is None or y is None:
             differ = (new_text != old_text).to_numpy()
+        elif display:
+            differ = ~np.isclose(x, y, rtol=0, atol=DISPLAY_ATOL, equal_nan=True)
         else:
             differ = ~np.isclose(x, y, rtol=RTOL, atol=ATOL, equal_nan=True)
         problems += [
@@ -88,7 +94,7 @@ def compare(regenerated: Path, committed: Path) -> list[str]:
         if a.suffix in FIGURES:
             continue
         if a.suffix == ".csv":
-            found = compare_table(a, b, exact=rel.endswith("_display.csv"))
+            found = compare_table(a, b, display=rel.endswith("_display.csv"))
         else:
             found = [] if a.read_bytes() == b.read_bytes() else ["contents differ"]
         if len(found) > MAX_PER_FILE:

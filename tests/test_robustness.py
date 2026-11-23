@@ -8,17 +8,13 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-from test_analysis_thesis import run_offline
 
 from cbdc_scm import paths
-from cbdc_scm.scm import hexio
 from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.synth_r.synth import synth
+from cbdc_scm.thesis import FIT_YEARS, POST_YEARS, TREATED, outcomes
 
-FIT_YEARS = range(2010, 2021)
-POST_YEARS = range(2021, 2024)
-THESIS = pd.read_csv(paths.THESIS_CSV)
-Y = THESIS.pivot(index="year", columns="country", values="FIDR_PA")  # Y_raw
+Y = outcomes(pd.read_csv(paths.THESIS_CSV))  # Y_raw
 TABLES = ["adh_levels", "cross_validation", "demeaning_variants", "windows", "theory"]
 
 # Preview runs (workbench, unpinned system library): (spec, optimizer) -> (MSPE,
@@ -36,7 +32,7 @@ PLACEHOLDER_VARIABLES = ["FITB_PA", "BANK_PREM_RATE", "FM2_CH", "FM2_NGDP", "FM2
 
 
 @pytest.fixture(scope="module")
-def results(tmp_path_factory):
+def results(tmp_path_factory, run_offline):
     root = tmp_path_factory.mktemp("results")
     run_offline(["05_robustness"], root)
     return root / "robustness"
@@ -44,10 +40,6 @@ def results(tmp_path_factory):
 
 def read(results, table: str) -> pd.DataFrame:
     return pd.read_csv(results / f"{table}.csv")
-
-
-def load(name: str) -> dict:
-    return hexio.load(paths.FIXTURES / f"{name}.json")
 
 
 def matrices(case: dict) -> dict:
@@ -59,11 +51,11 @@ def test_robustness_tables_written(results):
     assert expected <= {p.name for p in results.iterdir()}
 
 
-def test_theory_illustration(results):
-    fx = load("robustness_theory")
+def test_theory_illustration(results, load_fixture):
+    fx = load_fixture("robustness_theory")
     run = fx["runs"]["All"]
     w_synth = pd.Series(run["solution_w"], index=fx["control_names"])
-    oo = fit_outcome_only(Y, "BS", list(w_synth.index), FIT_YEARS, POST_YEARS)
+    oo = fit_outcome_only(Y, TREATED, list(w_synth.index), FIT_YEARS, POST_YEARS)
     rel = (run["loss_v"] - oo.pre_mspe) / oo.pre_mspe
     dw = float((w_synth - oo.w).abs().max())
 
@@ -72,7 +64,23 @@ def test_theory_illustration(results):
     row = theory.iloc[0]
     assert row["rel_mspe_gap"] == pytest.approx(rel, abs=1e-12)
     assert row["max_abs_dw"] == pytest.approx(dw, abs=1e-12)
-    assert row["role"] == ("test" if rel <= 1e-3 and dw <= 1e-2 else "illustration")
+    assert row["role"] == "test"  # rel about 7e-7, dw about 8e-7
+
+
+@pytest.mark.parametrize(
+    "rel, dw, role",
+    [
+        (9e-4, 9e-3, "test"),
+        (1e-3, 1e-2, "test"),
+        (1.1e-3, 9e-3, "illustration"),
+        (9e-4, 1.1e-2, "illustration"),
+        (1.1e-3, 1.1e-2, "illustration"),
+    ],
+)
+def test_theory_role(rel, dw, role, load_analysis):
+    robustness = load_analysis("05_robustness")
+
+    assert robustness.theory_role(rel, dw) == role
 
 
 def test_levels_rules_match_preview(results):
@@ -85,8 +93,8 @@ def test_levels_rules_match_preview(results):
     assert (invalid["note"] == "invalid: placeholders treated as data").all()
 
 
-def test_levels_verified_at_r_v():
-    fx = load("robustness_levels")
+def test_levels_verified_at_r_v(load_fixture):
+    fx = load_fixture("robustness_levels")
     assert len(fx["cases"]) == 6  # 3 specs x (full window, cross-validation)
     for name, case in fx["cases"].items():
         assert set(case["runs"]) == {"default", "All"}, name
@@ -98,8 +106,8 @@ def test_levels_verified_at_r_v():
             )
 
 
-def test_levels_rules_have_no_zero_placeholders():
-    fx = load("robustness_levels")
+def test_levels_rules_have_no_zero_placeholders(load_fixture):
+    fx = load_fixture("robustness_levels")
     for name, case in fx["cases"].items():
         cells = case["cells_2010"]  # the 2010 cells handed to dataprep
         values = [cells[u][v] for u in PLACEHOLDER_UNITS for v in PLACEHOLDER_VARIABLES]

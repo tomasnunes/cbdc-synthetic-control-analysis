@@ -133,6 +133,17 @@ def test_empty_body_raises(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_second_fetch_same_day_refuses_before_fetching(tmp_path):
+    today = datetime.now(UTC).strftime("%Y-%m-%d")
+    (tmp_path / today).mkdir()
+    seen = []
+
+    with pytest.raises(FileExistsError, match=today):
+        snapshot.main(root=tmp_path, client=mock_client(seen=seen))
+
+    assert seen == []
+
+
 def test_wdi_excludes_msr_aia():
     seen = []
     files = fetch_wdi(WDI_SERIES, COUNTRIES, client=mock_client(seen=seen))
