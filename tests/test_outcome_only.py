@@ -141,6 +141,18 @@ def test_missing_post_value_raises():
         )
 
 
+def test_missing_demeaning_year_raises():
+    # A demeaning year outside the fit years is checked too: pandas would take
+    # the mean over the other years.
+    Y_gap = Y.copy()
+    Y_gap.loc[2010, "JM"] = math.nan
+
+    with pytest.raises(ValueError, match=r"'JM': \[2010\]"):
+        fit_outcome_only(
+            Y_gap, "BS", donors15, range(2012, 2021), POST_YEARS, demean=FIT_YEARS
+        )
+
+
 def test_interpolation_flag():
     early, later = range(2010, 2016), range(2016, 2021)  # T0 = 6 < J = 15
 

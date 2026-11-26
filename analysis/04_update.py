@@ -147,11 +147,11 @@ def loo_table(loo: dict, weights: pd.Series, n_months: pd.DataFrame) -> pd.DataF
     return pd.concat(rows, ignore_index=True)
 
 
-def in_time_table(in_time: dict, units: list, n_months: pd.DataFrame) -> pd.DataFrame:
+def in_time_table(in_time: dict, n_months: pd.DataFrame) -> pd.DataFrame:
     rows = [
         gap_rows(
             r.gap,
-            units,  # the in-time fit's weights are not returned
+            [TREATED, *r.w.index[r.w > 0]],
             n_months,
             r.gap.index,
             fake_year=year,
@@ -301,7 +301,7 @@ def main(results_dir: Path | None = None) -> None:
             for end, t in rebuilt.items()
         },
         "loo": loo_table(loo, fixed.w, n_months),
-        "in_time": in_time_table(in_time, units_2024, n_months),
+        "in_time": in_time_table(in_time, n_months),
     }
     for name, table in tables.items():
         write_table(table, out, name, label=LABELS.get(name))

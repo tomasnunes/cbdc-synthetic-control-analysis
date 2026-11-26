@@ -49,14 +49,13 @@ jobs:
       - run: uv run --frozen cffconvert --validate
 
   # Job-level path filter for the R job (workflow `paths` would also gate the
-  # Python job).
+  # Python job). Pushes only: on a pull request, an R job that GitHub never
+  # places on a macOS runner is cancelled, and the checks turn red whatever
+  # continue-on-error says. Run it on a pull request's branch by hand
+  # (workflow_dispatch).
   changes:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    # paths-filter lists a pull request's files through the API.
-    permissions:
-      contents: read
-      pull-requests: read
     outputs:
       r: ${{ steps.filter.outputs.r }}
     steps:

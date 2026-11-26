@@ -183,6 +183,27 @@ def test_active_set_from_a_bad_start(thesis, monkeypatch, start):
         assert max(f.kkt[name] for name in KKT_RESIDUALS) <= 1e-10
 
 
+def test_noisy_release_does_not_stop_the_active_set(monkeypatch):
+    # min ||a - w||^2 with a inside the simplex: the minimiser is a. From the
+    # vertex e0 the most negative multiplier is w2's; the patched face step
+    # blocks w2 at once, as rounding noise would. The solver must fix w2 again,
+    # release w1 and go on to a, not stop at e0.
+    a = np.array([0.2, 0.3, 0.5])
+    face_step, patched = simplex._face_step, []
+
+    def noisy_once(G_FF, r_F):
+        if r_F.size == 2 and not patched:  # the first two-weight face, {0, 2}
+            patched.append(True)
+            return np.array([1e-6, -1e-6])
+        return face_step(G_FF, r_F)
+
+    monkeypatch.setattr(simplex, "_face_step", noisy_once)
+    w = simplex._active_set(np.eye(3), -a, np.eye(3)[0], release=1e-11)
+
+    assert patched
+    np.testing.assert_allclose(w, a, rtol=0, atol=1e-12)
+
+
 def test_rank_condition_blocks_certificate(monkeypatch):
     # Columns 0 and 1 are equal. Started with the weight split between them,
     # the solver keeps the split: the support is rank-deficient although the

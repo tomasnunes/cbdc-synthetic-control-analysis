@@ -144,9 +144,12 @@ def bridge(panel: pd.DataFrame, thesis_csv: Path) -> pd.DataFrame:
     ``diff`` is rebuilt minus thesis. ``flag`` joins with ``;`` whichever apply:
 
     - ``placeholder_0_in_thesis``: the thesis stores 0.0 for a missing value;
+    - ``missing_in_rebuilt``: any other thesis value that the rebuilt panel
+      lacks (``diff`` is then NA);
     - ``revised_2023``: a 2023 value that differs by more than ``DIFF_TOL``;
     - ``not_reproducible_FM2_NGDP``: an FM2_NGDP value that differs likewise;
-    - ``partial_year``: the rebuilt value has fewer than 12 monthly observations.
+    - ``partial_year``: the rebuilt series has fewer than 12 monthly
+      observations in that year.
     """
     thesis = pd.read_csv(thesis_csv).melt(
         id_vars=["country", "year"],
@@ -162,9 +165,13 @@ def bridge(panel: pd.DataFrame, thesis_csv: Path) -> pd.DataFrame:
     table["diff"] = table["rebuilt"] - table["thesis"]
 
     differs = table["diff"].abs() > DIFF_TOL
+    placeholder = table["thesis"] == 0
     flags = pd.DataFrame(
         {
-            "placeholder_0_in_thesis": table["thesis"] == 0,
+            "placeholder_0_in_thesis": placeholder,
+            "missing_in_rebuilt": table["thesis"].notna()
+            & table["rebuilt"].isna()
+            & ~placeholder,
             "revised_2023": differs & (table["year"] == 2023),
             "not_reproducible_FM2_NGDP": differs & (table["variable"] == "FM2_NGDP"),
             "partial_year": table["partial_year"],

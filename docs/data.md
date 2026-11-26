@@ -125,19 +125,24 @@ and thesis year. `diff` is rebuilt minus thesis, and `flag` names any of:
 | Flag | Meaning |
 |---|---|
 | `placeholder_0_in_thesis` | the thesis stores `0.0` for a missing value (12 cells) |
+| `missing_in_rebuilt` | any other thesis value that the rebuilt panel lacks (3 cells) |
 | `revised_2023` | a 2023 value that differs by more than 1e-6 |
 | `not_reproducible_FM2_NGDP` | an `FM2_NGDP` value that differs likewise |
-| `partial_year` | the rebuilt value has fewer than 12 monthly observations |
+| `partial_year` | the rebuilt series has fewer than 12 monthly observations that year |
 
 - The deposit, lending, savings and T-bill rates equal the thesis CSV to
   within 5e-14 for every unit over 2010-2022, apart from the
   `placeholder_0_in_thesis` cells. 2023 has small revisions: the deposit rate
   of Antigua and Barbuda and Saint Lucia; the lending rate of those two, Saint
   Vincent and the Grenadines, Montserrat and Anguilla; Antigua and Barbuda's
-  savings rate; and Trinidad and Tobago's T-bill rate. The lead uses only the
-  deposit rate, and Antigua and Barbuda and Saint Lucia have no weight in it,
-  so its 2023 gap is unchanged on the rebuilt data. The outcome-only fit on the
-  rebuilt 2010-2020 data gives the thesis weights to within 4e-14.
+  savings rate; and Trinidad and Tobago's T-bill rate. Barbados' 2023 deposit
+  rate (0.15 in the thesis CSV, a January-February average) has no rebuilt
+  value, since its annual series ends in 2022. The lead uses only the deposit
+  rate, and Antigua and Barbuda, Saint Lucia and Barbados have no weight in
+  it, so its 2023 gap is unchanged on the rebuilt data. The outcome-only fit on
+  the rebuilt 2010-2020 data gives the thesis weights to within 4e-14.
+- `missing_in_rebuilt` marks that Barbados deposit rate and the two
+  inflation values with no rebuilt counterpart, Belize 2011 and Barbados 2022.
 - `FM2_NGDP` cannot be reproduced from the current WDI: 41 of 177 values match,
   with revisions of up to 23 pp. It matters only for the covariates-in-levels
   robustness row.

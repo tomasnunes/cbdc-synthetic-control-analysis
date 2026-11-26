@@ -15,8 +15,9 @@ Method
 2. **Primal active set** (Nocedal & Wright 2006, Algorithm 16.3) from that point,
    which removes the NNLS rounding. Faces with more free weights than ``k + 1``
    use minimum-norm solves (the face problem is always consistent for least
-   squares), and a weight released and blocked again by a zero step stops the
-   iteration instead of cycling: its negative multiplier is rounding noise.
+   squares). A weight released and blocked again by a zero step has a negative
+   multiplier that is rounding noise: it is fixed again and passed over until
+   the point moves, and the other zero weights are still checked.
 
 KKT certificate
 ---------------
@@ -205,10 +206,12 @@ def _nnls_start(B, a):
 def _active_set(G, g, w, release):
     """Primal active set for ``min 1/2 w'G w + g'w`` over the simplex, from ``w``.
 
-    A zero weight is freed while its multiplier is below ``-release``.
+    A zero weight is freed while its multiplier is below ``-release``; one whose
+    release proved to be rounding noise is passed over until ``w`` moves.
     """
     J = w.size
     free = w > 0
+    noise = np.zeros(J, dtype=bool)
     w = w.copy()
     released = -1
     for _ in range(4 * J + 10):
@@ -225,18 +228,23 @@ def _active_set(G, g, w, release):
                     alpha = max(float(ratios[j]), 0.0)
                     block = int(F[np.flatnonzero(neg)[j]])
             if block >= 0 and block == released and alpha <= _ZERO_BLOCKING_STEP:
+                # Undo the release (w has not moved) and check the other weights.
                 free[block] = False
-                return w
-            w[F] += alpha * p
-            np.maximum(w, 0.0, out=w)
-            released = -1
-            if block >= 0:
-                w[block] = 0.0
-                free[block] = False
-                continue
-            r = G @ w + g  # full step: w is now the face minimum
+                noise[block] = True
+                F = np.flatnonzero(free)
+            else:
+                w[F] += alpha * p
+                np.maximum(w, 0.0, out=w)
+                if alpha > _ZERO_BLOCKING_STEP:
+                    noise[:] = False
+                released = -1
+                if block >= 0:
+                    w[block] = 0.0
+                    free[block] = False
+                    continue
+                r = G @ w + g  # full step: w is now the face minimum
         mu = r - np.mean(r[F])  # bound multipliers (half-gradient scale)
-        mu[free] = np.inf
+        mu[free | noise] = np.inf
         i = int(np.argmin(mu))
         if mu[i] >= -release:
             return w

@@ -121,9 +121,12 @@ dependency scan. See `crosscheck/README.md`.
   `SHA256SUMS` it writes must appear unchanged in the committed
   `tests/fixtures/SHA256SUMS`, which also lists the robustness and cross-check
   fixtures. The job uploads the lines that differ, the regenerated fixtures
-  and R record, and the runner's `library_manifest.txt`. It runs on changes
-  under `reproduction/r/`, on demand and monthly, with `continue-on-error` and
-  a 45-minute timeout. GitHub pauses the monthly run after 60 days without
+  and R record, and the runner's `library_manifest.txt`. It runs on pushes to
+  `main` that change `reproduction/r/`, on demand and monthly, with
+  `continue-on-error` and a 45-minute timeout. It does not run on pull
+  requests: a job GitHub cannot place on a macOS runner is cancelled, which
+  fails the checks despite `continue-on-error`. To check a pull request's R
+  changes, run the workflow by hand on its branch. GitHub pauses the monthly run after 60 days without
   repository activity; re-enable it from the Actions tab, or run the workflow
   by hand (`workflow_dispatch`).
 

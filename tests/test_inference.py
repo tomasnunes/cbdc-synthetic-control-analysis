@@ -172,6 +172,8 @@ def test_in_time_placebo():
     )
     assert fake_2016.max_abs_gap == pytest.approx(0.460, abs=1e-3)
     assert not fake_2016.interpolation
+    assert list(fake_2016.w.index) == donors15
+    assert fake_2016.w.sum() == pytest.approx(1.0)
     assert list(fake_2017.gap.index) == list(range(2017, 2021))
     assert fake_2017.max_abs_gap == pytest.approx(0.664, abs=1e-3)
 

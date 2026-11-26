@@ -85,6 +85,15 @@ def test_privacy_check_flags_planted_path(tmp_path):
     assert check(good).returncode == 0
 
 
+def test_privacy_check_skips_deleted_tracked_file(tmp_path):
+    repo = make_repo(tmp_path / "r", {"keep.txt": "ok\n", "gone.txt": "ok\n"})
+    (repo / "gone.txt").unlink()
+
+    result = check(repo)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_privacy_check_flags_other_forbidden_patterns(tmp_path):
     for i, text in enumerate(["/private" + "/tmp/x", "-" + "Users" + "-someone-x"]):
         repo = make_repo(tmp_path / f"r{i}", {"a.txt": text + "\n"})

@@ -87,12 +87,18 @@ def fit_outcome_only(
     ``Y_raw`` is years x units. ``demean="fit"`` demeans over ``fit_years``, a
     sequence of years demeans over those years and ``"none"`` fits the levels
     (plain SC). Raises ``ValueError`` if an outcome of ``treated`` or a donor is
-    missing in a fit or post year (pandas would skip it), or if the demeaning
-    window includes a post year.
+    missing in a fit, post or demeaning year (pandas would skip it), or if the
+    demeaning window includes a post year.
     """
     donors = list(donors)
     pre, post = list(fit_years), list(post_years)
-    observed = Y_raw.loc[pre + post, [treated, *donors]]
+    if isinstance(demean, str) and demean not in ("fit", "none"):
+        raise ValueError(f"demean must be 'fit', 'none' or years, not {demean!r}")
+    window = pre if demean == "fit" else None if demean == "none" else list(demean)
+    if window is not None and set(window) & set(post):
+        raise ValueError(f"demeaning window {window} includes post years {post}")
+    years = list(dict.fromkeys(pre + post + (window or [])))
+    observed = Y_raw.loc[years, [treated, *donors]]
     missing = {
         unit: column.index[column.isna()].tolist()
         for unit, column in observed.items()
@@ -101,13 +107,9 @@ def fit_outcome_only(
     if missing:
         raise ValueError(
             f"missing outcomes (unit: years): {missing}; keep the units with data "
-            "in every fit and post year (cbdc_scm.scm.inference.balanced_units)"
+            "in every fit, post and demeaning year "
+            "(cbdc_scm.scm.inference.balanced_units)"
         )
-    if isinstance(demean, str) and demean not in ("fit", "none"):
-        raise ValueError(f"demean must be 'fit', 'none' or years, not {demean!r}")
-    window = fit_years if demean == "fit" else None if demean == "none" else demean
-    if window is not None and set(window) & set(post_years):
-        raise ValueError(f"demeaning window {window} includes post years {post_years}")
     Y = Y_raw if window is None else _demean(Y_raw, window)
 
     B = Y.loc[pre, donors].to_numpy()

@@ -344,11 +344,14 @@ def test_citation_cff_valid():
 
 
 def test_bridge_revisions_named():
-    """The bridge check names every unit whose 2023 interest rate is revised,
-    and the revised deposit rates (the lead's outcome) fall on zero-weight donors."""
+    """The bridge check names every unit whose interest rate is revised in 2023
+    or missing from the rebuilt panel, and those deposit rates (the lead's
+    outcome) fall on zero-weight donors."""
     bridge = table("update/bridge.csv")
     rates = bridge["variable"].isin(["FIDR_PA", "FILR_PA", "FISR_PA", "FITB_PA"])
-    revised = bridge[rates & bridge["flag"].str.contains("revised_2023", na=False)]
+    flagged = bridge["flag"].str.contains("revised_2023|missing_in_rebuilt", na=False)
+    revised = bridge[rates & flagged]
+    assert "BB" in revised.loc[revised["variable"] == "FIDR_PA", "code"].tolist()
     panel = pd.read_csv(REPO / "data" / "processed" / "panel.csv")
     country = panel.groupby("code")["country"].first()
     bridge_check = " ".join(section(text(DOCS / "data.md"), "The bridge check").split())

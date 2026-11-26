@@ -82,6 +82,8 @@ def scan_files(root: Path, staged: bool) -> list[str]:
         names = git(root, "ls-files", "-z")
     found = []
     for rel in filter(None, names.decode().split("\0")):
+        if not staged and not (root / rel).is_file():
+            continue  # deleted in the working tree, or a broken symlink
         data = git(root, "show", f":{rel}") if staged else (root / rel).read_bytes()
         if b"\0" in data:
             continue

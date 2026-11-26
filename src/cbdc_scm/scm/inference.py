@@ -88,12 +88,14 @@ class InTimeResult:
     """An in-time placebo: the gap after the fake treatment year, up to the real one.
 
     It has no RMSPE ratio: with T0 <= 7 pre-years and 15 donors the pre-period
-    fit can interpolate, which ``interpolation`` flags.
+    fit can interpolate, which ``interpolation`` flags. ``w`` holds the fit's
+    weights, indexed by donor.
     """
 
     gap: pd.Series
     max_abs_gap: float
     interpolation: bool
+    w: pd.Series
 
 
 def oo_estimator(
@@ -248,6 +250,7 @@ def in_time_placebo(
         gap=gap,
         max_abs_gap=float(gap.abs().max()),
         interpolation=bool(_interpolates(_mspe(fit.gap, fit_years))),
+        w=fit.w,
     )
 
 
