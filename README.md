@@ -235,6 +235,10 @@ thesis, its defence and the data.
   thesis, 2021 is the first post-launch year: the 2020 annual value, which
   includes October to December, is in the fit and in each unit's 2010-2020
   mean. This assumes the launch did not move the 2020 annual deposit rate.
+  Fitting and demeaning over 2010-2019 instead, with 2020 left out, gives a
+  2023 gap of −0.9535 pp and rank 3 of 16 (p = 0.1875, floor 0.0625), against
+  −1.0235 pp and rank 2 with 2020 in
+  ([`launch_timing.csv`](results/robustness/launch_timing.csv)).
 - **Low power.** With 16 units the smallest possible p is 0.0625; in the
   pools without the digital-currency donors it rises to 0.125-0.143. Every p
   in this repository is printed with its N and floor.

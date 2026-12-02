@@ -1,0 +1,2 @@
+demean_start,demean_end,fit_start,fit_end,post_start,post_end,donors,pre_mspe,certified_unique,gap_2021,gap_2022,gap_2023,rank,n,p,p_floor
+2010,2019,2010,2019,2021,2023,15,0.0073,True,-0.1441,-0.5316,-0.9535,3,16,0.1875,0.0625

@@ -15,7 +15,14 @@ from cbdc_scm.scm.synth_r.synth import synth
 from cbdc_scm.thesis import FIT_YEARS, POST_YEARS, TREATED, outcomes
 
 Y = outcomes(pd.read_csv(paths.THESIS_CSV))  # Y_raw
-TABLES = ["adh_levels", "cross_validation", "demeaning_variants", "windows", "theory"]
+TABLES = [
+    "adh_levels",
+    "cross_validation",
+    "demeaning_variants",
+    "windows",
+    "launch_timing",
+    "theory",
+]
 
 # An earlier 2026 run (unpinned system R library): (spec, optimizer) -> (MSPE,
 # 2023 gap). The as-is run keeps the 0.0 placeholders and is labelled invalid.

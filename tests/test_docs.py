@@ -190,6 +190,32 @@ def test_readme_2025_placebo_ranks_match_results():
         assert f"p = {row['p']:.{decimals}f}" in update, sample
 
 
+def test_launch_timing_matches_results():
+    """The fit without 2020 in the README's launch-timing bullet, beside the
+    lead's gap and rank, and in the methodology's setting."""
+    row = table("robustness/launch_timing.csv").iloc[0]
+    phrases = [
+        f"{int(row['fit_start'])}-{int(row['fit_end'])}",
+        f"{row['gap_2023']:.4f}",
+        f"rank {int(row['rank'])} of {int(row['n'])}",
+        f"p = {row['p']:.4f}",
+        f"floor {row['p_floor']:.4f}",
+    ]
+    lead_gap = table("thesis-corrected/gaps.csv").set_index("year").loc[2023, "gap"]
+    lead = table("thesis-corrected/placebo.csv").set_index("unit").loc[TREATED]
+    limitations = section(text(README), "Limitations and the identifying assumption")
+    bullet = next(b for b in limitations.split("\n- ") if b.startswith("**Launch"))
+    methodology = text(DOCS / "methodology.md").split("\n\n")
+    setting = next(p for p in methodology if p.startswith("**Setting.**"))
+    for doc, passage, wanted in [
+        ("README", bullet, [*phrases, f"{lead_gap:.4f}", f"rank {int(lead['rank'])}"]),
+        ("methodology", setting, phrases),
+    ]:
+        passage = " ".join(passage.split())
+        for phrase in wanted:
+            assert phrase in passage, (doc, phrase)
+
+
 def test_fragility_claims_match_fixture():
     fragility = table("thesis-as-published/fragility.csv").set_index("variant")
     every = [*fragility["loss_v"], *fragility["gap_2023"]]

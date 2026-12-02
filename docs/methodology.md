@@ -13,7 +13,10 @@ Mauritius and the Dominican Republic. The outcome is the annual deposit rate
 (IMF `MFS_IR`). The fit period is 2010-2020 and the post-period 2021-2023 on
 the thesis data, 2021-2024 in the update. As in the thesis, 2021 is the first
 post-launch year, so the 2020 annual value, three months of which follow the
-launch, is in the fit: this assumes the launch did not move it.
+launch, is in the fit: this assumes the launch did not move it. Fitting and
+demeaning over 2010-2019 instead, with 2020 in neither window, gives a 2023 gap
+of −0.9535 pp and placebo rank 3 of 16 (p = 0.1875, floor 0.0625;
+[`launch_timing.csv`](../results/robustness/launch_timing.csv)).
 
 ## The lead estimator: outcome-only demeaned synthetic control
 

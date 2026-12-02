@@ -15,6 +15,9 @@
   demeaned (plain SC).
 - ``windows``: fits starting 2010 to 2016 and ending 2020, each demeaned over
   its own years.
+- ``launch_timing``: the lead without 2020, the launch year: fitted and
+  demeaned over 2010-2019, post-period 2021-2023, with the Bahamas' placebo
+  rank among the thesis pool's 16 units.
 - ``theory``: R ``Synth`` with the 11 demeaned outcome lags as its only
   predictors (``robustness_theory.json``) against the outcome-only optimum.
   Within a relative MSPE gap of 1e-3 and max |dw| of 1e-2 it is a ``test`` of
@@ -32,6 +35,7 @@ import pandas as pd
 
 from cbdc_scm import offline, paths
 from cbdc_scm.scm import hexio
+from cbdc_scm.scm.inference import oo_estimator, placebo_in_space
 from cbdc_scm.scm.outcome_only import fit_outcome_only
 from cbdc_scm.scm.synth_r.synth import synth
 from cbdc_scm.tables import write_table
@@ -40,6 +44,7 @@ from cbdc_scm.thesis import FIT_YEARS, POST_YEARS, TREATED, outcomes
 TRAIN_YEARS = range(2010, 2016)
 VALIDATION_YEARS = range(2016, 2021)
 WINDOW_STARTS = range(2010, 2017)
+LAUNCH_FIT_YEARS = range(2010, 2020)  # 2020, the launch year, in neither window
 OPTIMIZERS = ("default", "All")
 NOTES = {
     "rule_A": "Rule A: all 9 covariates; MS, AI, DO dropped",
@@ -191,6 +196,27 @@ def windows(Y: pd.DataFrame, donors: list[str]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def launch_timing(Y: pd.DataFrame, donors: list[str]) -> pd.DataFrame:
+    estimator = oo_estimator(Y, LAUNCH_FIT_YEARS, POST_YEARS)
+    units = [TREATED, *donors]
+    placebo = placebo_in_space(estimator, units, TREATED, LAUNCH_FIT_YEARS, POST_YEARS)
+    fit = placebo.fits[TREATED]
+    row = {
+        **windows_of(LAUNCH_FIT_YEARS, LAUNCH_FIT_YEARS),
+        "post_start": POST_YEARS[0],
+        "post_end": POST_YEARS[-1],
+        "donors": len(donors),
+        "pre_mspe": fit.pre_mspe,
+        "certified_unique": fit.fit.certified_unique,
+        **post_gaps(fit.gap),
+        "rank": placebo.rank,
+        "n": placebo.n,
+        "p": placebo.p,
+        "p_floor": placebo.p_floor,
+    }
+    return pd.DataFrame([row])
+
+
 def theory_role(rel: float, dw: float) -> str:
     """``test`` within a relative MSPE gap of 1e-3 and a max |dw| of 1e-2,
     otherwise ``illustration``."""
@@ -240,6 +266,7 @@ def main(results_dir: Path | None = None) -> None:
         "cross_validation": cross_validation(Y, levels, donors),
         "demeaning_variants": demeaning_variants(Y, donors),
         "windows": windows(Y, donors),
+        "launch_timing": launch_timing(Y, donors),
         "theory": theory(Y, theory_fx, donors),
     }
     for name, table in tables.items():
