@@ -12,6 +12,9 @@
 #   thesis_placebo_<code>   each donor as the treated unit, the rest (Bahamas
 #                           included) as donors, "All"
 #   thesis_window_2014      fit 2014-2020, plot 2014-2023, "All"
+#   thesis_window_2014_redemeaned
+#                           the same, with the outcome and predictors
+#                           re-demeaned over 2014-2020 (thesis Figure 5)
 #   thesis_default_optim    main with Synth's default optimizer, "default"
 #
 # Writes tests/fixtures/<case>.json (inputs, outputs and optimx's per-method

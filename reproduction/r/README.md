@@ -79,14 +79,15 @@ BLAS/LAPACK) and never compiled from source:
 
 | Script | Writes |
 |---|---|
-| `thesis_as_published.R` | `tests/fixtures/thesis_*.json` and `results/thesis-as-published/r/thesis_*.json`: main, leave-one-out (codes 4, 5, 7, 8, 13, 14, 16), placebos (codes 2-16), the 2014-2020 window, and the default optimizer |
+| `thesis_as_published.R` | `tests/fixtures/thesis_*.json` and `results/thesis-as-published/r/thesis_*.json`: main, leave-one-out (codes 4, 5, 7, 8, 13, 14, 16), placebos (codes 2-16), the 2014-2020 window (on the CSV's columns, and re-demeaned over 2014-2020), and the default optimizer |
 | `canonical_cases.R` | `tests/fixtures/`: `basque`, `prop99`, `germany_main`, `germany_train`, `germany_cv`; `parsed_<dataset>` (thesis, basque, prop99, germany); `dataprep_<case>` (thesis_main, basque, prop99, germany_train, germany_main); `rosenbrock_n2`, `_n4`, `_n9` |
 | `sensitivity_cases.R` | `sensitivity.json`, in both places |
 | `export_fixtures.R` | `sessioninfo.txt`, `library_manifest.txt`, and `tests/fixtures/SHA256SUMS` (last) |
 
 `common.R` holds the shared helpers and `hexio.R` the hex-float writer and
 `write_sha256sums()`. The cases come from `../specs.json` and the CSVs it
-names, read with `read.csv`.
+names, read with `read.csv`; a case with `demean` re-demeans its outcome and
+predictors over those years first (`read_case_data()`), leaving the CSV as it is.
 
 ## Robustness runs and cross-checks
 

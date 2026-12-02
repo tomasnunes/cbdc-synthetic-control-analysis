@@ -194,7 +194,7 @@ original 2024 code.
 `src/cbdc_scm/scm/synth_r/` is a faithful port of every deterministic step of R
 Synth 1.1-8: the CSV parse, `dataprep`, predictor scaling, the
 `kernlab::ipop` inner solve, and W, loss and gaps at a given V. At R's V it
-matches all 25 thesis runs, with W within 1.7e-14 and gaps within 5.1e-14
+matches all 26 thesis runs, with W within 1.7e-14 and gaps within 5.1e-14
 ([`verification.csv`](../results/thesis-as-published/verification.csv)). Its
 port of Synth's default search (Nelder-Mead and BFGS) exists only to test the
 port.

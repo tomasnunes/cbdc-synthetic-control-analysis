@@ -426,6 +426,24 @@
       "ipop": null
     },
     {
+      "name": "thesis_window_2014_redemeaned",
+      "data": "data/thesis-2024-05-15/synthetic-control-dataset-bahamas-yearly.csv",
+      "predictors": ["PCPI_IX_CH_DM", "FILR_PA_DM", "FISR_PA_DM", "IR_SPREAD_DM", "FITB_PA_DM", "BANK_PREM_RATE_DM", "FM2_CH_DM", "FM2_NGDP_DM", "FM2_RES_DM"],
+      "special_predictors": [],
+      "dependent": "FIDR_PA_DM",
+      "unit_variable": "code",
+      "unit_names_variable": "country",
+      "time_variable": "year",
+      "treated": 1,
+      "controls": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+      "prior": [2014, 2015, 2016, 2017, 2018, 2019, 2020],
+      "optimize": [2014, 2015, 2016, 2017, 2018, 2019, 2020],
+      "plot": [2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+      "runs": ["All"],
+      "ipop": null,
+      "demean": [2014, 2015, 2016, 2017, 2018, 2019, 2020]
+    },
+    {
       "name": "basque",
       "data": "data/third_party/basque/data.csv",
       "predictors": ["school.illit", "school.prim", "school.med", "school.high", "school.post.high", "invest"],

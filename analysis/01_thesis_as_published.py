@@ -3,7 +3,7 @@
 
 The numbers come from R's record of the published runs
 (``results/thesis-as-published/r/``, written by ``make r-record``): results
-that need a search over V always come from R. Each of the 25 thesis cases is
+that need a search over V always come from R. Each of the 26 thesis cases is
 then verified by the Python port of Synth at R's V, on the port's own
 ``dataprep`` of the thesis CSV (``verification.csv``).
 

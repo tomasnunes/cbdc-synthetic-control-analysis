@@ -34,6 +34,18 @@ def test_dataprep_bit_identical(case, case_dataprep):
     assert [dp.unit_names[c] for c in dp.control_ids] == want["control_names"]
 
 
+def test_redemeaned_dataprep_bit_identical(case_dataprep, load_fixture):
+    """The port re-demeans the 2014-2020 window's columns as R's record does."""
+    want = load_fixture("thesis_window_2014_redemeaned")
+
+    dp = case_dataprep("thesis_window_2014_redemeaned")
+
+    for field in MATRICES:
+        got = getattr(dp, field)
+        expected = want[field] if got.ndim == 2 else want[field].reshape(-1)
+        assert got.tobytes() == expected.tobytes(), field
+
+
 def test_special_op_sd_not_implemented(case_dataprep):
     sd_of_gdp = SpecialPredictor("gdpcap", list(range(1960, 1970)), "sd")
     with pytest.raises(NotImplementedError, match="'sd'"):

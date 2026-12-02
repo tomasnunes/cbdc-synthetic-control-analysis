@@ -67,7 +67,23 @@ load_cases <- function() {
   cases
 }
 
-read_case_data <- function(spec) read.csv(file.path(REPO, spec$data))
+# A case's CSV. A case with `demean` (years) re-demeans its dependent variable
+# and predictors: each unit's series minus its mean over those years, with
+# missing years skipped, as in the thesis CSV's own *_DM columns.
+read_case_data <- function(spec) {
+  data <- read.csv(file.path(REPO, spec$data))
+  if (is.null(spec$demean)) return(data)
+  units <- data[[spec$unit_variable]]
+  in_window <- data[[spec$time_variable]] %in% as_num(spec$demean)
+  for (column in c(spec$dependent, unlist(spec$predictors))) {
+    for (unit in unique(units)) {
+      rows <- units == unit
+      x <- data[[column]][rows]
+      data[[column]][rows] <- x - mean(x[in_window[rows]], na.rm = TRUE)
+    }
+  }
+  data
+}
 
 # A spec as read by load_cases(), ready for hex_write_json(): fromJSON(simplifyVector
 # = FALSE) gives every JSON scalar as a length-1 atomic and every array as a list,

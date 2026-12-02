@@ -52,24 +52,33 @@ are in [`results/thesis-as-published/r/`](../results/thesis-as-published/r/)):
 **What can and cannot be reproduced.** Python cannot practically reproduce the
 published numbers: that would mean replaying R's `optimx "All"` search bit for
 bit, including R's BLAS operation order and `nlminb`. So the published runs
-(main fit, leave-one-out, the 15 placebos and the default optimizer), with a
-2014-2020 window variant, are recorded in R under a pinned library
+(main fit, leave-one-out, the 15 placebos and the default optimizer), with two
+2014-2020 window variants, are recorded in R under a pinned library
 ([`reproduction/r/`](../reproduction/r/README.md)), and the record reproduces
 every published digit, including the pre-period MSPE of 0.01069565 (thesis
 p. 19). The Python port reproduces every deterministic step of Synth at R's V:
-W within 1.7e-14 and gaps within 5.1e-14 on all 25 runs
+W within 1.7e-14 and gaps within 5.1e-14 on all 26 runs
 ([`verification.csv`](../results/thesis-as-published/verification.csv)).
 
 Two of the thesis's figures are not reproduced, and neither prints a number:
 
 - **The 2014-2020 window (thesis Figure 5).** Its plotted Bahamas series is
-  demeaned over 2014-2020. The recorded `window_2014` run instead refits the
-  published specification over 2014-2020 on the thesis CSV's columns, which
-  are demeaned over 2010-2020. So it is a variant of the published fit, not
-  the thesis's own window run, and its gaps differ from the figure's (2021:
-  +0.72 in
-  [`thesis_window_2014.json`](../results/thesis-as-published/r/thesis_window_2014.json),
-  against about +0.37 read off the figure).
+  demeaned over 2014-2020. The record holds two refits of the published
+  specification over 2014-2020, and neither draws the figure's gaps, read off
+  it as about −0.32 in 2014 and +0.37 in 2021:
+  - `window_2014` fits the thesis CSV's columns, which are demeaned over
+    2010-2020, so it is a variant of the published fit, not the thesis's own
+    window run. Its gaps are −0.10 in 2014 and +0.72 in 2021
+    ([`thesis_window_2014.json`](../results/thesis-as-published/r/thesis_window_2014.json)).
+  - `window_2014_redemeaned` first re-demeans the outcome and the nine
+    predictors over 2014-2020. It draws the figure's Bahamas series (+0.43 in
+    2014, 0.00 in 2017) but not its synthetic: its gaps are −0.14 in 2014 and
+    −0.22 in 2021
+    ([`thesis_window_2014_redemeaned.json`](../results/thesis-as-published/r/thesis_window_2014_redemeaned.json)).
+    Re-demeaned and averaged over the same years, its predictors are zero up
+    to rounding, as in the published fit, so its V and W follow the rounding
+    residue of the demeaning. The 2024 code that drew the figure is not in
+    this repository (section 5), so that residue cannot be replayed.
 - **The placebo plot (Appendix C).** It does not show the placebos with the
   largest gaps, such as the Dominican Republic's +3.74 in 2023
   ([`thesis_placebo_16.json`](../results/thesis-as-published/r/thesis_placebo_16.json)).

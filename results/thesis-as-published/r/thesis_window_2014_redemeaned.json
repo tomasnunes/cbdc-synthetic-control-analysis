@@ -1,0 +1,120 @@
+{
+  "name": "thesis_window_2014_redemeaned",
+  "predictor_names": [
+    "PCPI_IX_CH_DM",
+    "FILR_PA_DM",
+    "FISR_PA_DM",
+    "IR_SPREAD_DM",
+    "FITB_PA_DM",
+    "BANK_PREM_RATE_DM",
+    "FM2_CH_DM",
+    "FM2_NGDP_DM",
+    "FM2_RES_DM"
+  ],
+  "treated_id": 1,
+  "treated_name": "BS",
+  "control_ids": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "control_names": [
+    "AG",
+    "BB",
+    "BZ",
+    "DM",
+    "GD",
+    "KN",
+    "VC",
+    "LC",
+    "MS",
+    "AI",
+    "TT",
+    "JM",
+    "FJ",
+    "MU",
+    "DO"
+  ],
+  "plot_years": [
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023
+  ],
+  "runs": {
+    "All": {
+      "solution_w": [
+        "0x1.4924959dac91bp-2",
+        "0x1.45852613278p-24",
+        "0x1.33e3d95fc3p-23",
+        "0x1.d862f9c03p-24",
+        "0x1.414c5eff77p-27",
+        "0x1.103cad9df8e6cp-3",
+        "0x1.8b53a58b6d8p-25",
+        "0x1.2efa369398p-24",
+        "0x1.e97ca90152p-29",
+        "0x1.97560ae86a505p-3",
+        "0x1.6311e3978905ep-2",
+        "0x1.49f1a392b78p-26",
+        "0x1.d452b41f888p-31",
+        "0x1.b21ccb7b13p-25",
+        "0x1.c0e980c5e9p-24"
+      ],
+      "solution_v": [
+        "0x1.eb6a1f18c008bp-2",
+        "0x1.a97b505fc50bfp-5",
+        "0x1.2789508faa78bp-10",
+        "0x1.2fed4916f430ep-5",
+        "0x1.ed6aaf4e5cd3dp-5",
+        "0x1.2d41fc8ccfc04p-2",
+        "0x1.12ceb4211edddp-4",
+        "0x1.13ba455ef309bp-7",
+        "0x1.caf7f9eb1d1d8p-20"
+      ],
+      "loss_v": "0x1.0fa65a644045p-5",
+      "loss_w": "0x1.0cb9a9baff0a3p-3",
+      "synthetic": [
+        "0x1.243617ec73c8bp-1",
+        "0x1.48aa1114f436ep-2",
+        "0x1.cc3188016f7efp-10",
+        "-0x1.44fcc30ba77adp-3",
+        "-0x1.ebfdbcfb5cffap-3",
+        "-0x1.e46e62d4d5504p-3",
+        "-0x1.082e0107f0527p-2",
+        "-0x1.02e2aa167f7e1p-2",
+        "-0x1.542fb1c15dcffp-2",
+        "-0x1.4cc3ea81b2ba2p-2"
+      ],
+      "gap": [
+        "-0x1.2830a202c0ffcp-3",
+        "0x1.7b7403d718378p-4",
+        "0x1.fcf40c1d56636p-3",
+        "0x1.4aa7ea8aec3b9p-3",
+        "0x1.6f4421b46909cp-4",
+        "-0x1.550c019e3eaf8p-3",
+        "-0x1.1fddb2e681c81p-2",
+        "-0x1.bba4adf842122p-3",
+        "-0x1.222c120169702p-3",
+        "-0x1.0658f5d614f2p-3"
+      ]
+    }
+  }
+}

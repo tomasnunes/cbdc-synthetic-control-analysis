@@ -19,6 +19,7 @@ R_CASES = [
     *[(f"thesis_loo_{c}", "All") for c in (4, 5, 7, 8, 13, 14, 16)],
     *[(f"thesis_placebo_{c}", "All") for c in range(2, 17)],
     ("thesis_window_2014", "All"),
+    ("thesis_window_2014_redemeaned", "All"),
     ("basque", "default"),
     ("prop99", "default"),
     ("germany_main", "default"),

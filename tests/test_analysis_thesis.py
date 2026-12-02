@@ -90,8 +90,8 @@ def test_window_2014_redemeaned(results):
 
 def test_verification_all_pass(results):
     verification = read(results, "thesis-as-published", "verification")
-    # main, default optimizer, 7 leave-one-out, 15 placebos, 2014 window
-    assert len(verification) == 25
+    # main, default optimizer, 7 leave-one-out, 15 placebos, two 2014 windows
+    assert len(verification) == 26
     assert (verification["max_dw"] <= 1e-12).all()
 
 
@@ -125,11 +125,30 @@ def test_figures_byte_stable(results, tmp_path, run_offline):
         assert (first / name).read_bytes() == (second / name).read_bytes(), name
 
 
+def test_figure_5_window_runs():
+    """The two 2014-2020 window runs as docs/replication-notes.md quotes them
+    against thesis Figure 5 (p. 21): only the re-demeaned run draws the
+    figure's Bahamas series (+0.43 in 2014, 0.00 in 2017), and neither draws
+    its gaps (about -0.32 in 2014 and +0.37 in 2021)."""
+
+    def series(case: str) -> tuple[pd.Series, pd.Series]:
+        record = hexio.load(paths.R_RECORD / f"{case}.json")
+        run = record["runs"]["All"]
+        gap = pd.Series(run["gap"], index=record["plot_years"])
+        return gap + run["synthetic"], gap
+
+    bahamas, gap = series("thesis_window_2014_redemeaned")
+    assert bahamas.loc[[2014, 2017]].round(2).tolist() == [0.43, 0.0]
+    assert gap.loc[[2014, 2021]].round(2).tolist() == [-0.14, -0.22]
+    _, gap = series("thesis_window_2014")
+    assert gap.loc[[2014, 2021]].round(2).tolist() == [-0.10, 0.72]
+
+
 def test_r_record_equals_fixtures(load_fixture):
     # The record keeps a subset of each fixture's keys and run fields (not the
     # optimx tables); every value it keeps must equal the fixture's.
     records = sorted(paths.R_RECORD.glob("*.json"))
-    assert len(records) == 26  # 25 thesis cases and the sensitivity runs
+    assert len(records) == 27  # 26 thesis cases and the sensitivity runs
     for path in records:
         record, fixture = hexio.load(path), load_fixture(path.stem)
         for key, value in record.items():

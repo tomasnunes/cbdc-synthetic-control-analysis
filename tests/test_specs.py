@@ -61,6 +61,7 @@ def test_case_values():
         "thesis_main",
         "thesis_default_optim",
         "thesis_window_2014",
+        "thesis_window_2014_redemeaned",
         *(f"thesis_loo_{c}" for c in (4, 5, 7, 8, 13, 14, 16)),
         *(f"thesis_placebo_{u}" for u in range(2, 17)),
         "basque",
@@ -118,6 +119,15 @@ def test_case_values():
     assert window.prior == window.optimize == list(range(2014, 2021))
     assert window.plot == list(range(2014, 2024))
     assert window.runs == ["All"]
+    redemeaned = cases["thesis_window_2014_redemeaned"]
+    assert redemeaned.demean == window.prior
+    assert (
+        dataclasses.replace(redemeaned, name="thesis_window_2014", demean=None)
+        == window
+    )
+    assert all(
+        case.demean is None for name, case in cases.items() if name != redemeaned.name
+    )
 
     basque = cases["basque"]
     assert (basque.treated, basque.controls) == (17, [*range(2, 17), 18])
@@ -199,6 +209,7 @@ def test_specs_match_their_data():
             case.prior,
             case.optimize,
             case.plot,
+            case.demean or [],
             *(sp.years for sp in case.special_predictors),
         ]
         assert all(set(w) <= years for w in windows), case.name
