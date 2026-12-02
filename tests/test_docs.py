@@ -177,6 +177,19 @@ def test_readme_numbers_match_results():
     assert f"{gap_2024:.4f}" in section(readme, SECTIONS[1])
 
 
+def test_readme_2025_placebo_ranks_match_results():
+    """Both 2025 placebo ranks, on the balanced pool and without TT."""
+    update = " ".join(section(text(README), SECTIONS[1]).split())
+    placebo = table("update/placebo_2025.csv").set_index("sample")
+    for sample, decimals in [
+        ("rebuilt_balanced", 4),
+        ("rebuilt_balanced_without_TT", 3),
+    ]:
+        row = placebo.loc[sample]
+        assert f"ranks {int(row['rank'])} of {int(row['n'])}" in update, sample
+        assert f"p = {row['p']:.{decimals}f}" in update, sample
+
+
 def test_fragility_claims_match_fixture():
     fragility = table("thesis-as-published/fragility.csv").set_index("variant")
     every = [*fragility["loss_v"], *fragility["gap_2023"]]

@@ -20,15 +20,19 @@ update):
   N = 16) and the frozen data on the balanced pool's units, which shows the
   pool effect of dropping units on its own. ``excluded`` names the units
   whose fit interpolates, which are left out of the ranking.
+  ``placebo_2025`` adds the rank without TT, a pool sensitivity (TT's 2025
+  value averages two months, but TT leaves every year).
 - ``loo``, ``in_time``: leave-one-out and in-time placebos (2016, 2017) for
   the fixed-weight fit.
 
-An annual value that averages fewer than 12 monthly observations is never
-treated as a full year. Gap tables carry, per year, ``n_months``: the fewest
-monthly observations behind the Bahamas' value or a positive-weight donor's,
-and ``partial``: those values with fewer than 12. The placebo tables list the
-partial values of the pool's units; the thesis CSV records no monthly
-coverage, so its rows have none.
+An annual value that averages fewer than 12 monthly observations enters the
+fits like any other but is flagged in every table that uses it, and the 2025
+placebo rank, where TT's two-month value is in the pool, is also given without
+TT. Gap tables carry, per year, ``n_months``: the fewest monthly observations
+behind the Bahamas' value or a positive-weight donor's, and ``partial``: those
+values with fewer than 12. The placebo tables list the partial values of the
+pool's units; the thesis CSV records no monthly coverage, so its rows have
+none.
 """
 
 from __future__ import annotations
@@ -195,10 +199,12 @@ def placebo_table(
     Y_thesis: pd.DataFrame,
     n_months: pd.DataFrame,
     end: int,
+    without_tt: PlaceboTable | None = None,
 ) -> pd.DataFrame:
     """The Bahamas' placebo rank in the balanced pool through ``end``
     (``rebuilt``), beside the frozen thesis (``frozen``, a :func:`placebo_row`)
-    and the frozen data on the same units."""
+    and the frozen data on the same units; then, if given, the rank in that
+    pool without TT (``without_tt``)."""
     units = list(rebuilt.fits)
     dropped_units = [u for u in Y_thesis.columns if u not in units]
     dropped, named = " ".join(dropped_units), ", ".join(dropped_units)
@@ -244,6 +250,21 @@ def placebo_table(
             ),
         },
     ]
+    if without_tt is not None:
+        rows.append(
+            {
+                "sample": "rebuilt_balanced_without_TT",
+                "data": "rebuilt panel",
+                "dropped": f"{dropped} TT",
+                **placebo_row(without_tt, post),
+                "partial": partial_values(n_months, list(without_tt.fits), post),
+                "pool_effect_note": (
+                    f"The row above without TT (its {end} value averages "
+                    f"{n_months.at[end, 'TT']:.0f} months): a pool sensitivity, "
+                    f"since TT leaves every year, not only {end}."
+                ),
+            }
+        )
     return pd.DataFrame(rows)
 
 
@@ -284,6 +305,8 @@ def main(results_dir: Path | None = None) -> None:
         )
         for end in (2024, 2025)
     }
+    units_2025 = list(rebuilt[2025].fits)
+    without_tt = placebos(Y, [u for u in units_2025 if u != "TT"], POST_2025)
 
     path = pd.DataFrame(
         {
@@ -297,7 +320,14 @@ def main(results_dir: Path | None = None) -> None:
         "gaps": gaps_table(fixed, path, n_months),
         "refit_2025": refit_table(refits, n_months),
         **{
-            f"placebo_{end}": placebo_table(t, frozen, Y_thesis, n_months, end)
+            f"placebo_{end}": placebo_table(
+                t,
+                frozen,
+                Y_thesis,
+                n_months,
+                end,
+                without_tt=without_tt if end == 2025 else None,
+            )
             for end, t in rebuilt.items()
         },
         "loo": loo_table(loo, fixed.w, n_months),

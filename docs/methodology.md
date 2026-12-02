@@ -11,7 +11,9 @@ Saint Kitts and Nevis, Saint Vincent and the Grenadines, Saint Lucia,
 Montserrat, Anguilla), Barbados, Belize, Trinidad and Tobago, Jamaica, Fiji,
 Mauritius and the Dominican Republic. The outcome is the annual deposit rate
 (IMF `MFS_IR`). The fit period is 2010-2020 and the post-period 2021-2023 on
-the thesis data, 2021-2024 in the update.
+the thesis data, 2021-2024 in the update. As in the thesis, 2021 is the first
+post-launch year, so the 2020 annual value, three months of which follow the
+launch, is in the fit: this assumes the launch did not move it.
 
 ## The lead estimator: outcome-only demeaned synthetic control
 
@@ -206,9 +208,10 @@ published weights only loosely (the same five donors, each within 0.02).
 
 - R `quadprog` on the same problem (with a ridge of 1e-12 times the mean of
   the Gram matrix's diagonal, because each unit's demeaned outcomes sum to zero
-  and make that matrix singular) agrees with the Python weights and fitted
-  paths to within 1e-9, on the main fit, the 15 placebos and the 2014 window,
-  and on the three canonical cases;
+  and make that matrix singular) agrees with the Python weights to within
+  1e-9 on the main fit, the 15 placebos, the 2014 window and the three
+  canonical cases, and with the fitted paths to within 1e-9 on the thesis
+  fits;
 - augsynth (`progfunc = "None"`, `fixedeff = TRUE`), pinned at commit
   `7a90ea4`, the last before it required `osqp >= 1.0.0`, agrees to within
   1e-5 (it solves with OSQP at a tolerance of 1e-8).

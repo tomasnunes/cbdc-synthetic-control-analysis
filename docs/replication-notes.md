@@ -52,13 +52,28 @@ are in [`results/thesis-as-published/r/`](../results/thesis-as-published/r/)):
 **What can and cannot be reproduced.** Python cannot practically reproduce the
 published numbers: that would mean replaying R's `optimx "All"` search bit for
 bit, including R's BLAS operation order and `nlminb`. So the published runs
-(main fit, leave-one-out, the 15 placebos, the 2014-2020 window and the default
-optimizer) are recorded in R under a pinned library
+(main fit, leave-one-out, the 15 placebos and the default optimizer), with a
+2014-2020 window variant, are recorded in R under a pinned library
 ([`reproduction/r/`](../reproduction/r/README.md)), and the record reproduces
 every published digit, including the pre-period MSPE of 0.01069565 (thesis
 p. 19). The Python port reproduces every deterministic step of Synth at R's V:
 W within 1.7e-14 and gaps within 5.1e-14 on all 25 runs
 ([`verification.csv`](../results/thesis-as-published/verification.csv)).
+
+Two of the thesis's figures are not reproduced, and neither prints a number:
+
+- **The 2014-2020 window (thesis Figure 5).** Its plotted Bahamas series is
+  demeaned over 2014-2020. The recorded `window_2014` run instead refits the
+  published specification over 2014-2020 on the thesis CSV's columns, which
+  are demeaned over 2010-2020. So it is a variant of the published fit, not
+  the thesis's own window run, and its gaps differ from the figure's (2021:
+  +0.72 in
+  [`thesis_window_2014.json`](../results/thesis-as-published/r/thesis_window_2014.json),
+  against about +0.37 read off the figure).
+- **The placebo plot (Appendix C).** It does not show the placebos with the
+  largest gaps, such as the Dominican Republic's +3.74 in 2023
+  ([`thesis_placebo_16.json`](../results/thesis-as-published/r/thesis_placebo_16.json)).
+  The record holds all 15.
 
 The published weights, for reference only. They are not robust: the same
 specification gives different weights after changes of 1e-15.

@@ -112,10 +112,14 @@ thesis (pp. 10, 16-18 and footnote 26) and in the author's working notes from
 
 ## Where this leaves the thesis
 
-The thesis's central reading, that the Sand Dollar did not push Bahamian
-deposit rates up, holds. Its estimate of a fall relative to the synthetic
-control does not hold up as a Sand Dollar effect: the published fit is
-numerically degenerate, and the corrected gap depends on donors that ran their
-own CBDCs or lack a hard US-dollar peg. The details are in
-[the replication notes](replication-notes.md), and the update to 2024 is in the
+The thesis expected the Sand Dollar to push Bahamian deposit rates up, and
+nothing here shows that: the gap is negative on the thesis pool, and the
+positive 2023 estimates in the robustness checks are small, at most
++0.3366 pp (ADH with covariates in levels,
+[`adh_levels.csv`](../results/robustness/adh_levels.csv)). But the data cannot
+settle the sign of an effect either. The thesis's estimate of a fall relative
+to the synthetic control does not hold up as a Sand Dollar effect: the
+published fit is numerically degenerate, and the corrected gap depends on
+donors that ran their own CBDCs or lack a hard US-dollar peg. The details are
+in [the replication notes](replication-notes.md), and the update to 2024 is in the
 [README](../README.md#what-happened-next-2024).

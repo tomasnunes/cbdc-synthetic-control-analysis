@@ -8,9 +8,9 @@ title: >-
   synthetic-control study of the Bahamas' Sand Dollar
 abstract: >-
   Companion repository for a master's thesis on the Sand Dollar, the central
-  bank digital currency of The Bahamas. It reproduces the thesis's published
-  synthetic-control results exactly, shows that the published specification is
-  numerically degenerate, re-estimates the effect on bank deposit rates with an
+  bank digital currency of The Bahamas. It reproduces every number the thesis
+  published from its synthetic-control runs, shows that the published
+  specification is numerically degenerate, re-estimates the effect on bank deposit rates with an
   outcome-only demeaned synthetic control, and extends the analysis with IMF
   and World Bank data through 2024 (2025 as a refit sensitivity).
 authors:

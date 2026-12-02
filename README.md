@@ -4,8 +4,8 @@
 deposits? There is no reliable evidence that it did.** Since 2023 the Bahamian
 deposit rate has sat about 1 percentage point below its synthetic control, but
 that gap rests on comparison countries that launched their own digital
-currencies or lack a hard US-dollar peg, and placebo tests cannot tell it
-apart from chance.
+currencies or lack a hard US-dollar peg, and in the placebo test it ranks
+second of 16, behind one of those digital-currency countries.
 
 [![CI](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml)
 [![Code: GPL-2.0-only](https://img.shields.io/badge/code-GPL--2.0--only-blue)](LICENSE)
@@ -13,11 +13,11 @@ apart from chance.
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
 
 This is the companion repository of a master's thesis on the Sand Dollar
-([PDF](docs/thesis.pdf)). It reproduces the published results exactly, shows
+([PDF](docs/thesis.pdf)). It reproduces every number the thesis published, shows
 why they cannot be relied on, re-estimates the effect with a corrected method,
 and updates it with data through 2024.
 
-> **Arrived from the thesis?** The published results, reproduced exactly:
+> **Arrived from the thesis?** The published numbers, reproduced exactly:
 > [`results/thesis-as-published/`](results/thesis-as-published/). Read the
 > [replication notes](#replication-notes-in-brief) before relying on them.
 
@@ -58,7 +58,7 @@ can give. Two caveats decide how to read the gap:
   (ECCU) members, JAM-DEX in Jamaica), which the thesis's own donor criterion
   rules out. They carry 52% of the synthetic's weight. Without them the 2023
   gap shrinks to −0.4384 pp and the Bahamas ranks 4 of 7 (p = 0.571, N = 7,
-  floor 0.143). That change comes from Jamaica: the fit without all nine is
+  floor 0.143). The change in the gap comes from Jamaica: the fit without all nine is
   exactly the fit without Jamaica alone (gap −0.4384 pp), while dropping only
   the eight DCash donors gives −1.1483 pp (rank 1 of 8, at the floor 0.125).
 - **Monetary policy.** The Bahamian dollar is pegged 1:1 to the US dollar,
@@ -110,7 +110,8 @@ same.
   −0.4551 pp ([`refit_2025.csv`](results/update/refit_2025.csv)). On the
   balanced 13-unit pool the Bahamas ranks 1 of 13 (p = 0.0769, the floor
   1/13); the frozen thesis data on the same 13 units give rank 2 of 13
-  (p = 0.154, floor 0.0769)
+  (p = 0.154, floor 0.0769). That first place depends on the pool: without
+  Trinidad and Tobago the Bahamas ranks 4 of 12 (p = 0.333, floor 0.0833)
   ([`placebo_2025.csv`](results/update/placebo_2025.csv)).
 
 ## Replication notes, in brief
@@ -230,6 +231,10 @@ thesis, its defence and the data.
   after 2020 affects the Bahamas differently from its synthetic. The 2022-23
   rate cycle is a plausible violation, because the synthetic leans on donors
   without a hard US-dollar peg.
+- **Launch timing.** The Sand Dollar launched in October 2020, but, as in the
+  thesis, 2021 is the first post-launch year: the 2020 annual value, which
+  includes October to December, is in the fit and in each unit's 2010-2020
+  mean. This assumes the launch did not move the 2020 annual deposit rate.
 - **Low power.** With 16 units the smallest possible p is 0.0625; in the
   pools without the digital-currency donors it rises to 0.125-0.143. Every p
   in this repository is printed with its N and floor.
@@ -242,7 +247,8 @@ thesis, its defence and the data.
   record monthly coverage ([data](docs/data.md#partial-years)).
 - **Data revisions.** The current IMF and World Bank series revise some thesis
   values, and broad money to GDP cannot be reproduced from the current WDI (41
-  of 177 values match); this matters only for the covariates-in-levels row
+  of 177 values match). The reported covariates-in-levels row uses the thesis
+  CSV, so this would matter only for such a fit on the rebuilt panel
   ([bridge check](docs/data.md#the-bridge-check)).
 - **R reproduction.** The as-published record reproduces bit for bit on the
   machine that made it (macOS on Apple silicon, R 4.3.3, reference BLAS); it
@@ -262,8 +268,9 @@ make fetch      # pull current IMF and World Bank data into data/raw/<date>/
 make update     # rebuild the panel and the update from data/raw/CURRENT
 ```
 
-Of the Python targets only `make fetch` touches the network; the R targets
-need a one-time `renv::restore()`, which does. The R targets (`make r-record`,
+Of the Python targets only `make fetch` downloads data; `uv` itself downloads
+packages until `uv sync --frozen` has run once. The R targets need a one-time
+`renv::restore()`, which also downloads packages. The R targets (`make r-record`,
 `make r-robustness`, `make crosscheck-r`) rebuild the R fixtures inside pinned
 renv libraries and run only on macOS on Apple silicon; see
 [`reproduction/r/README.md`](reproduction/r/README.md).

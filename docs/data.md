@@ -95,9 +95,10 @@ The variables, with the thesis's names:
 
 ### Partial years
 
-`partial_year` means fewer than 12 monthly observations: such a value is never
-treated as a full year. A value from a series reported annually only has no
-monthly observations to count and is not flagged. In the rebuilt deposit rate:
+`partial_year` means fewer than 12 monthly observations: such a value is
+flagged in every results table that uses it. A value from a series reported
+annually only has no monthly observations to count and is not flagged. In the
+rebuilt deposit rate:
 
 - Trinidad and Tobago's (`TT`) monthly deposit series runs from 1985. Within
   2010-2025 it has a gap from 2022-01 to 2022-09, so its 2022 value rests on
@@ -144,8 +145,9 @@ and thesis year. `diff` is rebuilt minus thesis, and `flag` names any of:
 - `missing_in_rebuilt` marks that Barbados deposit rate and the two
   inflation values with no rebuilt counterpart, Belize 2011 and Barbados 2022.
 - `FM2_NGDP` cannot be reproduced from the current WDI: 41 of 177 values match,
-  with revisions of up to 23 pp. It matters only for the covariates-in-levels
-  robustness row.
+  with revisions of up to 23 pp. The reported covariates-in-levels robustness
+  row uses the thesis CSV, so this would matter only for such a fit on the
+  rebuilt panel.
 - **The flags are not a complete list of revisions.** `revised_2023` covers
   2023 only. Earlier years are revised too in the current IMF and WDI
   vintages, without a flag: inflation (`PCPI_IX_CH`) for 2018-2022, broad-money
