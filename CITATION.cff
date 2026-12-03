@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
   If you use these results, please cite the thesis (the preferred citation
-  below). If you use the code, please also cite this repository.
+  below). If you use the code, please also cite this repository. The code is
+  GPL-2.0-only; the documentation and figures are CC BY 4.0 (LICENSE-docs).
 type: software
 title: >-
   cbdc-synthetic-control-analysis: reproduction, correction and update of a
@@ -17,12 +18,10 @@ abstract: >-
 authors:
   - given-names: Tomás
     family-names: Nunes
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-03"
 repository-code: "https://github.com/tomasnunes/cbdc-synthetic-control-analysis"
-license:
-  - GPL-2.0-only
-  - CC-BY-4.0
+license: GPL-2.0-only
 keywords:
   - central bank digital currency
   - CBDC
