@@ -10,12 +10,15 @@ abstract: >-
   Companion repository for a master's thesis on the Sand Dollar, the central
   bank digital currency of The Bahamas. It reproduces every number the thesis
   published from its synthetic-control runs, shows that the published
-  specification is numerically degenerate, re-estimates the effect on bank deposit rates with an
-  outcome-only demeaned synthetic control, and extends the analysis with IMF
-  and World Bank data through 2024 (2025 as a refit sensitivity).
+  specification is numerically degenerate, re-estimates the effect on bank
+  deposit rates with an outcome-only demeaned synthetic control, and extends
+  the analysis with IMF and World Bank data through 2024 (2025 as a refit
+  sensitivity).
 authors:
   - given-names: Tomás
     family-names: Nunes
+version: 1.0.0
+date-released: "2026-12-03"
 repository-code: "https://github.com/tomasnunes/cbdc-synthetic-control-analysis"
 license:
   - GPL-2.0-only
