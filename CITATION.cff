@@ -20,6 +20,7 @@ authors:
     family-names: Nunes
 version: 1.0.1
 date-released: "2026-12-03"
+doi: 10.5281/zenodo.24796719
 repository-code: "https://github.com/tomasnunes/cbdc-synthetic-control-analysis"
 license: GPL-2.0-only
 keywords:

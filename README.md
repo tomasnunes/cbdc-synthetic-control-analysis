@@ -8,6 +8,7 @@ currencies or lack a hard US-dollar peg, and in the placebo test it ranks
 second of 16, behind one of those digital-currency countries.
 
 [![CI](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/tomasnunes/cbdc-synthetic-control-analysis/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24796719.svg)](https://doi.org/10.5281/zenodo.24796719)
 [![Code: GPL-2.0-only](https://img.shields.io/badge/code-GPL--2.0--only-blue)](LICENSE)
 [![Docs: CC BY 4.0](https://img.shields.io/badge/docs-CC%20BY%204.0-lightgrey)](LICENSE-docs)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
@@ -299,7 +300,9 @@ commit, enable the repository's hook once: `git config core.hooksPath .githooks`
 
 Please cite the thesis, and this repository if you use its code.
 [`CITATION.cff`](CITATION.cff) holds both (GitHub's "Cite this repository"
-reads it).
+reads it). Every release is archived on Zenodo under
+[doi:10.5281/zenodo.24796719](https://doi.org/10.5281/zenodo.24796719), which
+resolves to the latest version.
 
 > Nunes, T. (2024). *On Central Bank Digital Currencies: What Can We Learn from
 > the Recent Experience of The Bahamas?* Master's thesis, Nova School of
