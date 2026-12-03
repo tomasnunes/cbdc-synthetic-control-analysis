@@ -19,7 +19,7 @@ DARWIN_ARM64_ONLY = platform="$${CBDC_FAKE_UNAME:-$$(uname -sm)}"; \
 	  exit 1; \
 	fi
 
-.PHONY: all test reproduce check-results update fetch r-record r-robustness crosscheck-r
+.PHONY: all test reproduce check-results update fetch r-restore r-record r-robustness crosscheck-r
 
 all: check-results test
 
@@ -56,6 +56,11 @@ update:
 # unsets CBDC_OFFLINE for this recipe alone.
 fetch:
 	env -u CBDC_OFFLINE uv run --frozen python -m cbdc_scm.data.snapshot
+
+# The pinned record library from renv.lock (downloads packages; see
+# reproduction/r/restore.R for why it is not a plain renv::restore()).
+r-restore:
+	$(RSCRIPT) restore.R
 
 # The as-published thesis record and the canonical fixtures, inside the pinned
 # renv project; the platform and library checks run before anything is written.

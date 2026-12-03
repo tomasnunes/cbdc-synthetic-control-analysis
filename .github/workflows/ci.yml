@@ -93,10 +93,9 @@ jobs:
         id: renv-cache
         with:
           path: reproduction/r/renv/library
-          key: renv-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reproduction/r/renv.lock') }}
+          key: renv-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('reproduction/r/renv.lock', 'reproduction/r/restore.R') }}
       - name: Restore the renv library
-        working-directory: reproduction/r
-        run: Rscript -e 'renv::restore(prompt = FALSE)'
+        run: make r-restore
       - uses: actions/cache/save@v6
         if: steps.renv-cache.outputs.cache-hit != 'true'
         with:

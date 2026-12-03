@@ -274,7 +274,7 @@ make update     # rebuild the panel and the update from data/raw/CURRENT
 
 Of the Python targets only `make fetch` downloads data; `uv` itself downloads
 packages until `uv sync --frozen` has run once. The R targets need a one-time
-`renv::restore()`, which also downloads packages. The R targets (`make r-record`,
+`make r-restore`, which also downloads packages. The R targets (`make r-record`,
 `make r-robustness`, `make crosscheck-r`) rebuild the R fixtures inside pinned
 renv libraries and run only on macOS on Apple silicon; see
 [`reproduction/r/README.md`](reproduction/r/README.md).
