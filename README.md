@@ -255,9 +255,10 @@ thesis, its defence and the data.
   CSV, so this would matter only for such a fit on the rebuilt panel
   ([bridge check](docs/data.md#the-bridge-check)).
 - **R reproduction.** The as-published record reproduces bit for bit on the
-  machine that made it (macOS on Apple silicon, R 4.3.3, reference BLAS); it
-  has not yet been observed bit for bit on another machine
-  ([`reproduction/r/`](reproduction/r/README.md)).
+  machine that made it (macOS on Apple silicon, R 4.3.3, reference BLAS) and
+  on a fresh GitHub Actions macOS 15 runner (Apple silicon) that restores the
+  library from `renv.lock`. It has not been tried on Linux, Windows or Intel
+  Macs ([`reproduction/r/`](reproduction/r/README.md)).
 
 ## Reproduce
 
